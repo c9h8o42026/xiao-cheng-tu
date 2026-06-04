@@ -1,0 +1,24 @@
+{
+  "name": "小成图筮法",
+  "short_name": "小成图",
+  "description": "霍斐然小成图筮法 - 天盘地盘·阖辟往来·刚柔相推",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080810",
+  "theme_color": "#080810",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

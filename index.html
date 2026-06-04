@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小成图筮法</title>
+<meta name="theme-color" content="#080810">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小成图">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080810;--bg2:#0e0e1c;--card:#141428;--card2:#1a1a34;
+  --gold:#c9a96e;--gold2:#a07d3a;--gold3:#e8d5a3;
+  --red:#c0392b;--green:#27ae60;--blue:#2980b9;
+  --text:#f0e6d3;--text2:#a09880;--border:#2a2a4a;
+}
+html{font-size:18px}
+body{font-family:'Noto Serif SC',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.35}
+.page{display:none;position:relative;z-index:1;min-height:100vh;padding:1.2rem}
+.page.active{display:flex;flex-direction:column;align-items:center}
+
+/* Home */
+.home-content{text-align:center;margin-top:15vh}
+.home-title{font-size:2.8rem;font-weight:900;color:var(--gold);letter-spacing:.6rem;text-shadow:0 0 30px rgba(201,169,110,.3)}
+.home-sub{font-size:1rem;color:var(--text2);margin-top:.8rem;letter-spacing:.3rem}
+.home-author{font-size:.85rem;color:var(--gold2);margin-top:.5rem;letter-spacing:.15rem}
+.home-btns{margin-top:3rem;display:flex;flex-direction:column;gap:1rem;width:220px}
+.btn{padding:.9rem 1.5rem;border:1.5px solid var(--gold);background:transparent;color:var(--gold3);font-family:inherit;font-size:1.05rem;cursor:pointer;border-radius:4px;transition:all .3s;letter-spacing:.2rem}
+.btn:active{background:var(--gold);color:var(--bg);transform:scale(.97)}
+.btn-primary{background:var(--gold);color:var(--bg);font-weight:700}
+.btn-primary:active{background:var(--gold3)}
+.btn-sm{padding:.5rem 1rem;font-size:.85rem}
+.home-desc{margin-top:2.5rem;font-size:.8rem;color:var(--text2);line-height:1.8;max-width:320px}
+
+/* Divination */
+.div-header{text-align:center;margin-bottom:1.5rem}
+.div-header h2{font-size:1.4rem;color:var(--gold3);letter-spacing:.3rem}
+.div-header p{font-size:.85rem;color:var(--text2);margin-top:.3rem}
+.yao-list{width:100%;max-width:400px;display:flex;flex-direction:column;gap:.6rem}
+.yao-row{display:flex;align-items:center;gap:.8rem;padding:.7rem .8rem;background:var(--card);border-radius:6px;border:1px solid var(--border)}
+.yao-label{font-size:.9rem;color:var(--gold2);min-width:3.5rem}
+.yao-symbols{display:flex;gap:.3rem;flex:1;justify-content:center}
+.yao-line{display:inline-block;width:2.2rem;height:.4rem;border-radius:2px;vertical-align:middle}
+.yao-line.yang{background:var(--gold)}
+.yao-line.yin-l,.yao-line.yin-r{width:.9rem;background:var(--gold)}
+.yao-line.yin-m{width:.45rem;background:transparent}
+.yao-info{font-size:.8rem;color:var(--text2);min-width:4rem;text-align:right}
+.yao-info .moving{color:var(--red);font-weight:700}
+.toss-area{text-align:center;margin:1.5rem 0}
+.coin-display{display:flex;justify-content:center;gap:1rem;margin:1rem 0}
+.coin{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;transition:all .3s}
+.coin.head{background:var(--gold);color:var(--bg)}
+.coin.tail{background:transparent;color:var(--gold)}
+.coin.anim{animation:coinSpin .6s ease}
+@keyframes coinSpin{0%{transform:rotateY(0)}50%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.toss-count{font-size:.85rem;color:var(--text2);margin-top:.5rem}
+
+/* Manual Input */
+.manual-grid{width:100%;max-width:420px;display:flex;flex-direction:column;gap:.5rem}
+.manual-row{display:flex;align-items:center;gap:.8rem;padding:.6rem .8rem;background:var(--card);border-radius:6px;border:1px solid var(--border)}
+.manual-row .label{font-size:.95rem;color:var(--gold2);min-width:3.5rem;font-weight:600}
+.manual-select{flex:1;padding:.55rem .6rem;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:.95rem;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a09880' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center}
+.manual-select:focus{outline:none;border-color:var(--gold)}
+.manual-select option{background:var(--bg2);color:var(--text)}
+.manual-yao-preview{font-size:1.1rem;min-width:2.5rem;text-align:center;font-weight:700}
+.manual-yao-preview.yang{color:var(--gold)}
+.manual-yao-preview.yin{color:var(--text2)}
+.manual-yao-preview.moving{color:var(--red)}
+
+/* Result */
+.result-page{padding:1rem .8rem}
+.result-section{width:100%;max-width:500px;margin-bottom:1.2rem}
+.result-section h3{font-size:1.1rem;color:var(--gold);margin-bottom:.8rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);letter-spacing:.15rem}
+.hex-info{display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.hex-row{display:flex;justify-content:center;gap:1rem;align-items:center;flex-wrap:wrap}
+.hex-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;text-align:center;min-width:90px}
+.hex-card .name{font-size:1.2rem;font-weight:700;color:var(--gold3)}
+.hex-card .trigrams{font-size:.8rem;color:var(--text2);margin-top:.2rem}
+.hex-card .type{font-size:.7rem;color:var(--gold2);margin-top:.15rem}
+.hex-card.hu{min-width:70px;padding:.5rem .8rem}
+.hex-card.hu .name{font-size:.9rem}
+.hex-arrow{font-size:1.3rem;color:var(--gold2)}
+.hex-card.bian{border-color:var(--red)}
+.hex-card.hu{border-color:var(--blue)}
+
+/* Nine Palace Grid - KEY FIX: South at top */
+.nine-palace{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%;max-width:380px;margin:0 auto;background:var(--border);border:2px solid var(--gold2);border-radius:6px;overflow:hidden}
+.palace-cell{background:var(--card);padding:.5rem .3rem;text-align:center;min-height:90px;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}
+.palace-cell.center{background:var(--bg2)}
+.palace-cell .palace-num{font-size:.65rem;color:var(--gold2);position:absolute;top:3px;left:5px}
+.palace-cell .palace-dir{font-size:.6rem;color:var(--text2);position:absolute;top:3px;right:4px}
+.palace-cell .earth-label{font-size:.75rem;color:var(--text2);margin-bottom:.2rem}
+.palace-cell .heaven-label{font-size:1.1rem;font-weight:700;color:var(--gold3);margin:.15rem 0}
+.palace-cell .earth-name{font-size:.7rem;color:var(--text2)}
+.palace-cell .hex-name{font-size:.65rem;color:var(--blue);margin-top:.15rem}
+.palace-cell .sixiang{font-size:.6rem;margin-top:.1rem;padding:1px 4px;border-radius:2px;display:inline-block}
+.palace-cell .sixiang.he{background:rgba(39,174,96,.25);color:#5dde9e}
+.palace-cell .sixiang.pi{background:rgba(192,57,43,.25);color:#e87c7c}
+.palace-cell .sixiang.wang{background:rgba(41,128,185,.25);color:#6db8e8}
+.palace-cell .sixiang.lai{background:rgba(160,125,58,.25);color:var(--gold3)}
+.palace-cell.center .taiji{font-size:1.8rem;color:var(--gold2);opacity:.5}
+.palace-cell.center .guicang{font-size:.7rem;color:var(--gold2);margin-top:.2rem}
+
+/* Direction labels around the grid */
+.grid-wrapper{position:relative;width:100%;max-width:380px;margin:0 auto}
+.dir-label{position:absolute;font-size:.75rem;color:var(--gold2);font-weight:600}
+.dir-label.south{top:-1.4rem;left:50%;transform:translateX(-50%)}
+.dir-label.north{bottom:-1.4rem;left:50%;transform:translateX(-50%)}
+.dir-label.east{right:-1.6rem;top:50%;transform:translateY(-50%)}
+.dir-label.west{left:-1.6rem;top:50%;transform:translateY(-50%)}
+
+/* Interpretation cards */
+.interp-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.8rem;margin-bottom:.6rem}
+.interp-card h4{font-size:.9rem;color:var(--gold);margin-bottom:.4rem}
+.interp-card p{font-size:.82rem;color:var(--text);line-height:1.7}
+.interp-card .tag{display:inline-block;font-size:.7rem;padding:1px 6px;border-radius:2px;margin-right:.3rem}
+.tag-he{background:rgba(39,174,96,.2);color:#5dde9e}
+.tag-pi{background:rgba(192,57,43,.2);color:#e87c7c}
+.tag-wang{background:rgba(41,128,185,.2);color:#6db8e8}
+.tag-lai{background:rgba(160,125,58,.2);color:var(--gold3)}
+.tag-ji{background:rgba(39,174,96,.2);color:#5dde9e}
+.tag-xiong{background:rgba(192,57,43,.2);color:#e87c7c}
+.tag-hui{background:rgba(41,128,185,.2);color:#6db8e8}
+.tag-lin{background:rgba(160,125,58,.2);color:var(--gold3)}
+
+/* Yongsin */
+.yongshen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem}
+.yongshen-item{background:var(--card2);padding:.4rem .6rem;border-radius:4px;font-size:.78rem}
+.yongshen-item .q{color:var(--gold2)}
+.yongshen-item .a{color:var(--gold3)}
+
+/* Dong Yao */
+.dongyao-list{font-size:.82rem;line-height:1.8}
+.dongyao-list li{margin-bottom:.3rem}
+
+/* Back button */
+.back-btn{position:fixed;top:1rem;left:1rem;z-index:10;background:var(--card);border:1px solid var(--border);color:var(--gold2);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem}
+.back-btn:active{background:var(--gold2);color:var(--bg)}
+
+/* Responsive */
+@media(max-width:420px){
+  html{font-size:17px}
+  .palace-cell{min-height:82px;padding:.45rem .25rem}
+  .palace-cell .heaven-label{font-size:1.05rem}
+  .palace-cell .palace-num{font-size:.7rem}
+  .palace-cell .palace-dir{font-size:.65rem}
+  .interp-card p{font-size:.88rem}
+  .interp-card h4{font-size:.95rem}
+  .yongshen-item{font-size:.85rem}
+  .dongyao-list{font-size:.88rem}
+  .btn{padding:1rem 1.8rem;font-size:1.1rem}
+}
+@media(min-width:500px){
+  html{font-size:20px}
+  .nine-palace{max-width:440px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- Home Page -->
+<div class="page active" id="page-home">
+  <div class="home-content">
+    <h1 class="home-title">小成图</h1>
+    <p class="home-sub">霍斐然 筮法</p>
+    <p class="home-author">法象莫大乎天地</p>
+    <div class="home-btns">
+      <button class="btn btn-primary" onclick="showPage('page-div')">铜钱起卦</button>
+      <button class="btn" onclick="showPage('page-dayan')">大衍筮法</button>
+      <button class="btn" onclick="showPage('page-manual')">手动输入</button>
+    </div>
+    <div class="home-desc">
+      据《系辞》"八卦而小成"之法<br>
+      天盘地盘 · 阖辟往来 · 刚柔相推<br>
+      八卦定吉凶，非五行生克
+    </div>
+  </div>
+</div>
+
+<!-- Coin Divination Page -->
+<div class="page" id="page-div">
+  <button class="back-btn" onclick="showPage('page-home')">←</button>
+  <div class="div-header">
+    <h2>掷 钱 起 卦</h2>
+    <p>三铜钱掷六次，背为阳面为阴，三背老阳○ 三面老阴×</p>
+  </div>
+  <div class="yao-list" id="yao-list"></div>
+  <div class="toss-area">
+    <div class="coin-display" id="coin-display">
+      <div class="coin" id="c1">-</div>
+      <div class="coin" id="c2">-</div>
+      <div class="coin" id="c3">-</div>
+    </div>
+    <button class="btn btn-primary" id="toss-btn" onclick="tossCoins()">掷 铜 钱</button>
+    <div class="toss-count" id="toss-count">第 1 爻 / 共 6 爻</div>
+  </div>
+</div>
+
+<!-- Manual Input Page -->
+<div class="page" id="page-manual">
+  <button class="back-btn" onclick="showPage('page-home')">←</button>
+  <div class="div-header">
+    <h2>手 动 输 入</h2>
+    <p>从初爻至上爻，选定阴阳与动静</p>
+  </div>
+  <div class="manual-grid" id="manual-grid"></div>
+  <div style="margin-top:1.5rem">
+    <button class="btn btn-primary" onclick="submitManual()">排 盘</button>
+  </div>
+</div>
+
+<!-- Dayan Divination Page -->
+<div class="page" id="page-dayan">
+  <button class="back-btn" onclick="showPage('page-home')">←</button>
+  <div class="div-header">
+    <h2>大 衍 筮 法</h2>
+    <p>大衍之数五十，其用四十有九，分而为二以象两</p>
+  </div>
+  <div class="yao-list" id="dayan-yao-list"></div>
+  <div class="toss-area">
+    <div id="dayan-info" style="font-size:.88rem;color:var(--gold3);margin-bottom:.8rem;min-height:4.5rem;line-height:1.7"></div>
+    <button class="btn btn-primary" id="dayan-btn" onclick="dayanStep()">分 挂 揲 扑</button>
+    <div class="toss-count" id="dayan-count">第 1 爻 / 共 6 爻</div>
+  </div>
+</div>
+
+<!-- Result Page -->
+<div class="page result-page" id="page-result">
+  <button class="back-btn" onclick="showPage('page-home')">←</button>
+  <div class="result-section">
+    <h3>☰ 卦 象</h3>
+    <div class="hex-info" id="hex-info"></div>
+  </div>
+  <div class="result-section">
+    <h3>☷ 小成图排盘</h3>
+    <div class="grid-wrapper">
+      <span class="dir-label south">南 ↑</span>
+      <span class="dir-label north">北 ↓</span>
+      <span class="dir-label east">东 →</span>
+      <span class="dir-label west">← 西</span>
+      <div class="nine-palace" id="nine-palace"></div>
+    </div>
+  </div>
+  <div class="result-section" id="sec-sixiang"></div>
+  <div class="result-section" id="sec-yongshen"></div>
+  <div class="result-section" id="sec-dongyao"></div>
+  <div class="result-section" id="sec-guicang"></div>
+  <div class="result-section" style="text-align:center;margin-top:1rem">
+    <button class="btn" onclick="showPage('page-home')">重新起卦</button>
+  </div>
+</div>
+
+<script>
+// ===== Core Data =====
+const BAGUA = {
+  qian:{name:'乾',nature:'天',dir:'西北',wu:'金',yao:'☰',yang:true,rise:true},
+  kun:{name:'坤',nature:'地',dir:'西南',wu:'土',yao:'☷',yang:false,rise:false},
+  zhen:{name:'震',nature:'雷',dir:'东',wu:'木',yao:'☳',yang:true,rise:true},
+  xun:{name:'巽',nature:'风',dir:'东南',wu:'木',yao:'☴',yang:false,rise:false},
+  kan:{name:'坎',nature:'水',dir:'北',wu:'水',yao:'☵',yang:true,rise:false},  // 阳卦独降
+  li:{name:'离',nature:'火',dir:'南',wu:'火',yao:'☲',yang:false,rise:true},   // 阴卦独升
+  gen:{name:'艮',nature:'山',dir:'东北',wu:'土',yao:'☶',yang:true,rise:true},
+  dui:{name:'兑',nature:'泽',dir:'西',wu:'金',yao:'☱',yang:false,rise:false}
+};
+
+// 地盘九宫 - 南上北下 (霍斐然后天八卦)
+// Row0=南(上), Row1=中, Row2=北(下)
+// Col0=东(左), Col1=中, Col2=西(右)
+const DIGUAN = [
+  ['xun','li','kun'],   // 东南4  南9  西南2
+  ['zhen',null,'dui'],  // 东3    中5  西7
+  ['gen','kan','qian']  // 东北8  北1  西北6
+];
+
+const PALACE_NUM = [
+  [4,9,2],
+  [3,5,7],
+  [8,1,6]
+];
+
+const PALACE_DIR = [
+  ['东南','南','西南'],
+  ['东','中','西'],
+  ['东北','北','西北']
+];
+
+// 64卦名
+const HEX_NAMES = {
+  'qian_qian':'乾','kun_kun':'坤','zhen_zhen':'震','xun_xun':'巽',
+  'kan_kan':'坎','li_li':'离','gen_gen':'艮','dui_dui':'兑',
+  'qian_kun':'否','kun_qian':'泰','zhen_xun':'恒','xun_zhen':'益',
+  'kan_li':'既济','li_kan':'未济','gen_dui':'损','dui_gen':'咸',
+  'qian_zhen':'无妄','zhen_qian':'大壮','qian_xun':'姤','xun_qian':'小畜',
+  'qian_kan':'讼','kan_qian':'需','qian_li':'同人','li_qian':'大有',
+  'qian_gen':'遁','gen_qian':'大畜','qian_dui':'履','dui_qian':'夬',
+  'kun_zhen':'复','zhen_kun':'豫','kun_xun':'升','xun_kun':'观',
+  'kun_kan':'师','kan_kun':'比','kun_li':'明夷','li_kun':'晋',
+  'kun_gen':'剥','gen_kun':'谦','kun_dui':'临','dui_kun':'萃',
+  'kan_zhen':'屯','zhen_kan':'解','li_zhen':'噬嗑','zhen_li':'丰',
+  'gen_zhen':'颐','zhen_gen':'小过','dui_zhen':'随','zhen_dui':'归妹',
+  'kan_xun':'井','xun_kan':'涣','li_xun':'鼎','xun_li':'家人',
+  'gen_xun':'蛊','xun_gen':'渐','dui_xun':'大过','xun_dui':'中孚',
+  'kan_gen':'蹇','gen_kan':'蒙','kan_dui':'困','dui_kan':'节',
+  'li_gen':'旅','gen_li':'贲','li_dui':'睽','dui_li':'革'
+};
+
+// 卦辞
+const HEX_CI = {
+  'qian_qian':'元亨利贞','kun_kun':'元亨，利牝马之贞',
+  'zhen_zhen':'亨。震来虩虩，笑言哑哑','xun_xun':'小亨，利有攸往，利见大人',
+  'kan_kan':'习坎，有孚，维心亨，行有尚','li_li':'利贞，亨。畜牝牛吉',
+  'gen_gen':'艮其背，不获其身','dui_dui':'亨，利贞',
+  'qian_kun':'否之匪人，不利君子贞','kun_qian':'泰，小往大吉，吉亨',
+  'kan_zhen':'屯，元亨利贞，勿用有攸往，利建侯','zhen_kan':'解，利西南',
+  'gen_xun':'蛊，元亨，利涉大川','xun_gen':'渐，女归吉，利贞',
+  'kan_li':'既济，亨小，利贞','li_kan':'未济，亨，小狐汔济',
+  'dui_gen':'咸，亨，利贞，取女吉','gen_dui':'损，有孚，元吉，无咎',
+  'qian_zhen':'无妄，元亨利贞','zhen_qian':'大壮，利贞',
+  'qian_xun':'姤，女壮，勿用取女','xun_qian':'小畜，亨，密云不雨',
+  'qian_kan':'讼，有孚窒惕，中吉','kan_qian':'需，有孚，光亨贞吉',
+  'qian_li':'同人于野，亨','li_qian':'大有，元亨',
+  'qian_gen':'遁，亨，小利贞','gen_qian':'大畜，利贞',
+  'qian_dui':'履虎尾，不咥人，亨','dui_qian':'夬，扬于王庭',
+  'kun_zhen':'复，亨，出入无疾','zhen_kun':'豫，利建侯行师',
+  'kun_xun':'升，元亨，用见大人','xun_kun':'观，盥而不荐',
+  'kun_kan':'师，贞，丈人吉','kan_kun':'比，吉，原筮元永贞',
+  'kun_li':'明夷，利艰贞','li_kun':'晋，康侯用锡马蕃庶',
+  'kun_gen':'剥，不利有攸往','gen_kun':'谦，亨，君子有终',
+  'kun_dui':'临，元亨利贞','dui_kun':'萃，亨，王假有庙',
+  'li_zhen':'噬嗑，亨，利用狱','zhen_li':'丰，亨，王假之',
+  'gen_zhen':'颐，贞吉','zhen_gen':'小过，亨，利贞',
+  'dui_zhen':'随，元亨利贞','zhen_dui':'归妹，征凶，无攸利',
+  'kan_xun':'井，改邑不改井','xun_kan':'涣，亨',
+  'li_xun':'鼎，元吉，亨','xun_li':'家人，利女贞',
+  'dui_xun':'大过，栋桡','xun_dui':'中孚，豚鱼吉',
+  'kan_gen':'蹇，利西南','gen_kan':'蒙，亨',
+  'kan_dui':'困，亨，贞大人吉','dui_kan':'节，亨，苦节不可贞',
+  'li_gen':'旅，小亨，旅贞吉','gen_li':'贲，亨，小利有攸往',
+  'li_dui':'睽，小事吉','dui_li':'革，已日乃孚，元亨利贞'
+};
+
+// 用神定位 - 方以类聚
+const YONGSHEN = {
+  qian:{q:'父、长辈、君、首、健',a:'乾宫'},
+  kun:{q:'母、众、柔顺、腹、地',a:'坤宫'},
+  zhen:{q:'行动、长子、足、雷、动',a:'震宫'},
+  xun:{q:'进入、长女、股、风、入',a:'巽宫'},
+  kan:{q:'病、险、盗、耳、忧',a:'坎宫'},
+  li:{q:'目、文、美、火、明',a:'离宫'},
+  gen:{q:'止、手、背、门、止',a:'艮宫'},
+  dui:{q:'口、悦、少女、泽、言',a:'兑宫'}
+};
+
+// 旁通（错卦）- 刚柔相推
+const PANGTONG = {
+  qian:'kun',kun:'qian',
+  zhen:'xun',xun:'zhen',
+  kan:'li',li:'kan',
+  gen:'dui',dui:'gen'
+};
+
+// ===== Helper Functions =====
+function getHexName(upper, lower) {
+  return HEX_NAMES[upper+'_'+lower] || (BAGUA[upper].name+BAGUA[lower].name);
+}
+
+function getHuGua(yaoBits) {
+  // yaoBits: array of 6 bits, bottom to top (初爻到上爻)
+  // 互卦上卦(上互): 三四五爻 (indices 2,3,4) — 位置在上
+  // 互卦下卦(下互): 二三四爻 (indices 1,2,3) — 位置在下
+  const shangHu = trigramFromBits(yaoBits[2], yaoBits[3], yaoBits[4]);
+  const xiaHu = trigramFromBits(yaoBits[1], yaoBits[2], yaoBits[3]);
+  return { shangHu, xiaHu };
+}
+
+function trigramFromBits(a, b, c) {
+  // a=初爻(bottom), b=中爻, c=上爻(top)
+  // 乾111 坤000 震100(阳在下) 艮001(阳在上) 坎010(阳在中) 离101(阳在外) 巽011(阴在下) 兑110(阴在上)
+  const key = '' + a + b + c;
+  const map = {'111':'qian','000':'kun','100':'zhen','001':'gen',
+               '010':'kan','101':'li','011':'xun','110':'dui'};
+  return map[key];
+}
+
+function trigramToBits(key) {
+  const map = {'qian':'111','kun':'000','zhen':'100','xun':'011',
+               'kan':'010','li':'101','gen':'001','dui':'110'};
+  return map[key].split('').map(Number);
+}
+
+// 阖辟往来四象
+function getMotion(key) {
+  // 乾坎艮震为阳主升，独坎下降；巽离坤兑为阴主降，独离上升
+  if (key === 'kan') return 'descend';
+  if (key === 'li') return 'ascend';
+  return BAGUA[key].yang ? 'ascend' : 'descend';
+}
+
+function getSixiang(upperKey, lowerKey) {
+  const um = getMotion(upperKey);
+  const lm = getMotion(lowerKey);
+  if (lm === 'ascend' && um === 'descend') return 'he';   // 阖：向心
+  if (lm === 'descend' && um === 'ascend') return 'pi';   // 辟：离心
+  if (lm === 'ascend' && um === 'ascend') return 'wang';  // 往：外引
+  if (lm === 'descend' && um === 'descend') return 'lai'; // 来：内引
+}
+
+const SIXIANG_NAME = {he:'阖',pi:'辟',wang:'往',lai:'来'};
+const SIXIANG_DESC = {
+  he:'向心之式，上降下升',
+  pi:'离心之式，上升下降',
+  wang:'外引之式，俱升',
+  lai:'内引之式，俱降'
+};
+
+// 阴阳得配/失配
+function isYinYangMatch(upperKey, lowerKey) {
+  return BAGUA[upperKey].yang !== BAGUA[lowerKey].yang;
+}
+
+// 阖辟往来断语
+function getSixiangJudgment(sixiang, matched) {
+  if (sixiang === 'he') {
+    return matched ? '阴阳得配而向心，吉。爱恶相攻而吉凶生，此为爱也。' 
+                   : '阴阳失配而向心，凶。近而不相得则凶。';
+  }
+  if (sixiang === 'pi') {
+    return matched ? '阴阳得配而离心，害。情伪相感而利害生，此为情也。' 
+                   : '阴阳失配而离心，利。辟为利。';
+  }
+  if (sixiang === 'wang') {
+    return matched ? '阴阳得配而外引，亨。' 
+                   : '阴阳失配而外引，悔。悔者吉之渐，由凶转吉。';
+  }
+  if (sixiang === 'lai') {
+    return matched ? '阴阳得配而内引，贞。' 
+                   : '阴阳失配而内引，吝。吝者凶之渐，由吉转凶。';
+  }
+}
+
+// 归藏法 - 中宫
+function guiCang(tianpan) {
+  // 四正归藏入中：离宫(0,1)+坎宫(2,1)+震宫(1,0)+兑宫(1,2)
+  // 归藏法：同位XOR，阴见阴/阳见阳=阴爻(0)，阴阳异=阳爻(1)
+  const positions = [[0,1],[2,1],[1,0],[1,2]]; // 离、坎、震、兑
+  let result = [0,0,0]; // 初始为阴，逐卦XOR
+  for (const [r,c] of positions) {
+    const key = tianpan[r][c];
+    if (!key) return null;
+    const bits = trigramToBits(key);
+    for (let i = 0; i < 3; i++) {
+      // 同为阴，异为阳
+      result[i] = (result[i] === bits[i]) ? 0 : 1;
+    }
+  }
+  return trigramFromBits(result[0], result[1], result[2]);
+}
+
+// 动爻断法
+function getDongYaoRule(movingCount, movingPositions) {
+  const rules = [];
+  if (movingCount === 0) {
+    rules.push('无动爻，以本卦卦辞断之。');
+  } else if (movingCount === 1) {
+    const pos = movingPositions[0];
+    const names = ['初','二','三','四','五','上'];
+    rules.push(`一爻动（${names[pos]}爻），以本卦动爻爻辞为主断之。`);
+  } else if (movingCount === 2) {
+    rules.push('二爻动，以本卦两动爻爻辞断之，上爻为主。');
+  } else if (movingCount === 3) {
+    rules.push('三爻动，以本卦卦辞为体，变卦卦辞为用，兼断之。');
+  } else if (movingCount === 4) {
+    rules.push('四爻动，以变卦二不动爻辞断之，下爻为主。');
+  } else if (movingCount === 5) {
+    rules.push('五爻动，以变卦一不动爻辞断之。');
+  } else if (movingCount === 6) {
+    rules.push('六爻皆动，乾坤用"用九""用六"，余以变卦卦辞断之。');
+  }
+  return rules;
+}
+
+// ===== Page Navigation =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'page-div') initDivPage();
+  if (id === 'page-dayan') initDayanPage();
+  if (id === 'page-manual') initManualPage();
+}
+
+// ===== Coin Divination =====
+let yaos = [];
+let currentYao = 0;
+
+function initDivPage() {
+  yaos = [];
+  currentYao = 0;
+  renderYaoList();
+  updateTossUI();
+  document.getElementById('c1').textContent = '-';
+  document.getElementById('c2').textContent = '-';
+  document.getElementById('c3').textContent = '-';
+  document.getElementById('c1').className = 'coin';
+  document.getElementById('c2').className = 'coin';
+  document.getElementById('c3').className = 'coin';
+}
+
+function renderYaoList() {
+  const list = document.getElementById('yao-list');
+  const yaoNames = ['初','二','三','四','五','上'];
+  let html = '';
+  for (let i = 5; i >= 0; i--) {
+    const y = yaos[i];
+    if (y) {
+      const sym = renderYinYang(y.yin, y.moving);
+      const info = y.moving ? `<span class="moving">${y.yin?'老阴×':'老阳○'}</span>` : (y.yin?'阴':'阳');
+      html += `<div class="yao-row"><span class="yao-label">${yaoNames[i]}爻</span><span class="yao-symbols">${sym}</span><span class="yao-info">${info}</span></div>`;
+    } else {
+      html += `<div class="yao-row"><span class="yao-label">${yaoNames[i]}爻</span><span class="yao-symbols" style="color:var(--text2)">— 待掷 —</span><span class="yao-info"></span></div>`;
+    }
+  }
+  list.innerHTML = html;
+}
+
+function renderYinYang(isYin, isMoving) {
+  if (!isYin) {
+    return `<span class="yao-line yang" style="${isMoving?'border:1px solid var(--red)':''}"></span>`;
+  } else {
+    return `<span class="yao-line yin-l"></span><span class="yao-line yin-m"></span><span class="yao-line yin-r"></span>`;
+  }
+}
+
+function updateTossUI() {
+  document.getElementById('toss-count').textContent = `第 ${currentYao+1} 爻 / 共 6 爻`;
+  document.getElementById('toss-btn').disabled = currentYao >= 6;
+}
+
+function tossCoins() {
+  if (currentYao >= 6) return;
+  // 模拟三枚铜钱：背=3(阳), 面=2(阴)
+  const coins = [0,0,0].map(() => Math.random() < 0.5 ? 3 : 2);
+  const sum = coins[0] + coins[1] + coins[2];
+  // 6=老阴×, 7=少阳, 8=少阴, 9=老阳○
+  const isYin = (sum === 6 || sum === 8);
+  const isMoving = (sum === 6 || sum === 9);
+
+  // Animate coins
+  const coinEls = [document.getElementById('c1'), document.getElementById('c2'), document.getElementById('c3')];
+  coins.forEach((v, i) => {
+    const isHead = v === 3;
+    coinEls[i].textContent = isHead ? '背' : '字';
+    coinEls[i].className = 'coin anim ' + (isHead ? 'head' : 'tail');
+  });
+
+  yaos[currentYao] = { yin: isYin, moving: isMoving, coins, sum };
+  currentYao++;
+  renderYaoList();
+  updateTossUI();
+
+  if (currentYao >= 6) {
+    setTimeout(() => showResult(yaos), 800);
+  }
+}
+
+// ===== Dayan Divination (大衍筮法) =====
+let dayanYaos = [];
+let dayanCurrent = 0;
+let dayanPhase = 0; // 0=分, 1=挂, 2=揲左, 3=揲右, 4=归奇
+let dayanLeft = 0, dayanRight = 0, dayanGuaz = 0;
+let dayanLeftYu = 0, dayanRightYu = 0;
+let dayanBianCount = 0;
+
+function initDayanPage() {
+  dayanYaos = [];
+  dayanCurrent = 0;
+  dayanPhase = 0;
+  dayanBianCount = 0;
+  renderDayanYaoList();
+  document.getElementById('dayan-info').innerHTML = '按「分挂揲扑」按钮，模拟大衍筮法<br>每爻需三变，六爻共十八变';
+  document.getElementById('dayan-count').textContent = '第 1 爻 / 共 6 爻';
+  document.getElementById('dayan-btn').disabled = false;
+  document.getElementById('dayan-btn').textContent = '分 挂 揲 扑';
+}
+
+function renderDayanYaoList() {
+  const list = document.getElementById('dayan-yao-list');
+  const yaoNames = ['初','二','三','四','五','上'];
+  let html = '';
+  for (let i = 5; i >= 0; i--) {
+    const y = dayanYaos[i];
+    if (y) {
+      const sym = y.yin ? (y.moving ? '×' : '--') : (y.moving ? '○' : '—');
+      const cls = y.moving ? 'moving' : '';
+      html += `<div class="yao-row"><span class="yao-label">${yaoNames[i]}爻</span><span class="yao-symbols">${renderYinYang(y.yin, y.moving)}</span><span class="yao-result ${cls}">${sym} ${y.sum}</span><span class="yao-info">${y.yin?'阴':'阳'}${y.moving?'·动':''}</span></div>`;
+    } else {
+      html += `<div class="yao-row"><span class="yao-label">${yaoNames[i]}爻</span><span style="color:var(--text2)">— 待筮 —</span><span class="yao-info"></span></div>`;
+    }
+  }
+  list.innerHTML = html;
+}
+
+function dayanStep() {
+  if (dayanCurrent >= 6) return;
+
+  const infoEl = document.getElementById('dayan-info');
+
+  // 一爻三变，一次性完成
+  let total = 49;
+  let bianResults = [];
+  for (let b = 0; b < 3; b++) {
+    // 分而为二
+    let right = Math.floor(Math.random() * (total - 1)) + 1;
+    let left = total - right;
+    // 挂一
+    let guaz = Math.floor(Math.random() * Math.min(left, 4)) + 1;
+    left -= guaz;
+    // 揲左
+    let leftYu = left % 4;
+    if (leftYu === 0) leftYu = 4;
+    // 揲右
+    let rightYu = right % 4;
+    if (rightYu === 0) rightYu = 4;
+    // 归奇
+    const qi = guaz + leftYu + rightYu;
+    const guo = total - qi;
+    bianResults.push({ bian: b+1, left, right, guaz, leftYu, rightYu, qi, guo });
+    total = guo; // 下一变用过揲数
+  }
+
+  // 三变完成，过揲数除以4得爻数
+  const yaoNum = total / 4;
+  const isYin = (yaoNum === 6 || yaoNum === 8);
+  const isMoving = (yaoNum === 6 || yaoNum === 9);
+
+  dayanYaos[dayanCurrent] = { yin: isYin, moving: isMoving, sum: yaoNum };
+  dayanCurrent++;
+
+  const yaoName = ['初','二','三','四','五','上'][dayanCurrent-1];
+  const yaoType = yaoNum === 9 ? '老阳○' : yaoNum === 8 ? '少阴' : yaoNum === 7 ? '少阳' : '老阴×';
+
+  let detail = bianResults.map(r =>
+    `第${r.bian}变：归奇${r.qi}，过揲${r.guo}`
+  ).join('<br>');
+
+  infoEl.innerHTML = `${yaoName}爻三变：<br>${detail}<br>过揲${total}÷4＝${yaoNum}（${yaoType}）`;
+
+  renderDayanYaoList();
+  document.getElementById('dayan-count').textContent = dayanCurrent >= 6 ? '六爻已成' : `第 ${dayanCurrent+1} 爻 / 共 6 爻`;
+
+  if (dayanCurrent >= 6) {
+    document.getElementById('dayan-btn').disabled = true;
+    setTimeout(() => showResult(dayanYaos), 1000);
+  }
+}
+
+// ===== Manual Input =====
+let manualYaos = [null,null,null,null,null,null];
+
+function initManualPage() {
+  manualYaos = [null,null,null,null,null,null];
+  const grid = document.getElementById('manual-grid');
+  const yaoNames = ['初','二','三','四','五','上'];
+  let html = '';
+  // 从上爻到初爻排列（上爻在上，初爻在下）
+  for (let i = 5; i >= 0; i--) {
+    html += `<div class="manual-row">
+      <span class="label">${yaoNames[i]}爻</span>
+      <select class="manual-select" id="msel-${i}" onchange="onManualSelect(${i})">
+        <option value="">请选择</option>
+        <option value="shaoyin">少阴 --（8）</option>
+        <option value="shaoyang">少阳 —（7）</option>
+        <option value="laoyin">老阴 ×（6）</option>
+        <option value="laoyang">老阳 ○（9）</option>
+      </select>
+      <span class="manual-yao-preview" id="mprev-${i}"></span>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function onManualSelect(idx) {
+  const sel = document.getElementById('msel-' + idx);
+  const prev = document.getElementById('mprev-' + idx);
+  const val = sel.value;
+  if (!val) {
+    manualYaos[idx] = null;
+    prev.textContent = '';
+    prev.className = 'manual-yao-preview';
+    return;
+  }
+  const isYin = (val === 'shaoyin' || val === 'laoyin');
+  const isMoving = (val === 'laoyin' || val === 'laoyang');
+  manualYaos[idx] = { yin: isYin, moving: isMoving };
+
+  // 显示爻象预览
+  if (isMoving) {
+    prev.textContent = isYin ? '×' : '○';
+    prev.className = 'manual-yao-preview moving';
+  } else {
+    prev.textContent = isYin ? '--' : '—';
+    prev.className = 'manual-yao-preview ' + (isYin ? 'yin' : 'yang');
+  }
+}
+
+function submitManual() {
+  for (let i = 0; i < 6; i++) {
+    if (!manualYaos[i]) {
+      alert('请完整选择六爻');
+      return;
+    }
+  }
+  showResult(manualYaos);
+}
+
+// ===== Show Result =====
+function showResult(yaoData) {
+  // 1. 确定本卦上下卦
+  const yaoBits = yaoData.map(y => y.yin ? 0 : 1);
+  const lowerBits = [yaoBits[0], yaoBits[1], yaoBits[2]];
+  const upperBits = [yaoBits[3], yaoBits[4], yaoBits[5]];
+  const lowerKey = trigramFromBits(...lowerBits);
+  const upperKey = trigramFromBits(...upperBits);
+
+  // 2. 确定变卦
+  const hasDong = yaoData.some(y => y.moving);
+  let bianUpperKey = upperKey, bianLowerKey = lowerKey;
+  if (hasDong) {
+    const bianBits = yaoData.map(y => y.moving ? (y.yin ? 1 : 0) : (y.yin ? 0 : 1));
+    bianLowerKey = trigramFromBits(bianBits[0], bianBits[1], bianBits[2]);
+    bianUpperKey = trigramFromBits(bianBits[3], bianBits[4], bianBits[5]);
+  }
+
+  // 3. 互卦
+  const benHu = getHuGua(yaoBits);
+  let bianHu = null;
+  if (hasDong) {
+    const bianBits = yaoData.map(y => y.moving ? (y.yin ? 1 : 0) : (y.yin ? 0 : 1));
+    bianHu = getHuGua(bianBits);
+  }
+
+  // 4. 排天盘 - 霍斐然小成图排法
+  // 四正：本卦上卦→离九宫(0,1)，本卦下卦→坎一宫(2,1)
+  //       变卦上卦→震三宫(1,0)，变卦下卦→兑七宫(1,2)
+  // 四隅：本卦上互→坤二宫(0,2)，本卦下互→艮八宫(2,0)
+  //       变卦上互→巽四宫(0,0)，变卦下互→乾六宫(2,2)
+  // 无动爻时，变卦=本卦
+  const effBianUpper = hasDong ? bianUpperKey : upperKey;
+  const effBianLower = hasDong ? bianLowerKey : lowerKey;
+  const effBianShangHu = hasDong ? (bianHu ? bianHu.shangHu : upperKey) : benHu.shangHu;
+  const effBianXiaHu = hasDong ? (bianHu ? bianHu.xiaHu : lowerKey) : benHu.xiaHu;
+
+  const tianpan = Array(3).fill(null).map(() => Array(3).fill(null));
+  // 四正
+  tianpan[0][1] = upperKey;      // 离九宫(上)
+  tianpan[2][1] = lowerKey;      // 坎一宫(下)
+  tianpan[1][0] = effBianUpper;  // 震三宫(左)
+  tianpan[1][2] = effBianLower;  // 兑七宫(右)
+  // 四隅：按阴阳程序，本卦互卦排左上右上，变卦互卦排左下右下
+  tianpan[0][0] = benHu.shangHu; // 巽四宫(左上) = 本卦上互
+  tianpan[0][2] = benHu.xiaHu;   // 坤二宫(右上) = 本卦下互
+  tianpan[2][0] = effBianShangHu;// 艮八宫(左下) = 变卦上互
+  tianpan[2][2] = effBianXiaHu;  // 乾六宫(右下) = 变卦下互
+
+  // 5. 渲染
+  renderHexInfo(upperKey, lowerKey, bianUpperKey, bianLowerKey, benHu, bianHu, hasDong, yaoData);
+  renderNinePalace(tianpan);
+  renderSixiang(tianpan);
+  renderYongshen();
+  renderDongYao(yaoData);
+  renderGuicang(tianpan);
+
+  showPage('page-result');
+}
+
+function renderHexInfo(upper, lower, bianUpper, bianLower, benHu, bianHu, hasDong, yaoData) {
+  const benName = getHexName(upper, lower);
+  const bianName = hasDong ? getHexName(bianUpper, bianLower) : benName;
+  const movingCount = yaoData.filter(y => y.moving).length;
+
+  let html = '<div class="hex-row">';
+  // 本卦
+  html += `<div class="hex-card">
+    <div class="name">${benName}</div>
+    <div class="trigrams">${BAGUA[upper].name}上 ${BAGUA[lower].name}下</div>
+    <div class="type">本卦</div>
+  </div>`;
+  // 变卦
+  if (hasDong) {
+    html += `<div class="hex-arrow">→</div>`;
+    html += `<div class="hex-card bian">
+      <div class="name">${bianName}</div>
+      <div class="trigrams">${BAGUA[bianUpper].name}上 ${BAGUA[bianLower].name}下</div>
+      <div class="type">变卦</div>
+    </div>`;
+  }
+  html += '</div>';
+
+  // 互卦行
+  html += '<div class="hex-row">';
+  html += `<div class="hex-card hu">
+    <div class="name">${BAGUA[benHu.shangHu].name}上${BAGUA[benHu.xiaHu].name}下</div>
+    <div class="type">本卦互</div>
+  </div>`;
+  if (hasDong && bianHu) {
+    html += `<div class="hex-card hu">
+      <div class="name">${BAGUA[bianHu.shangHu].name}上${BAGUA[bianHu.xiaHu].name}下</div>
+      <div class="type">变卦互</div>
+    </div>`;
+  }
+  html += '</div>';
+
+  // 动爻信息
+  if (movingCount > 0) {
+    const yaoNames = ['初','二','三','四','五','上'];
+    const movingPos = yaoData.map((y,i) => y.moving ? yaoNames[i] : null).filter(Boolean);
+    html += `<div style="text-align:center;font-size:.85rem;color:var(--red)">动爻：${movingPos.join(' · ')}</div>`;
+  } else {
+    html += `<div style="text-align:center;font-size:.85rem;color:var(--text2)">无动爻</div>`;
+  }
+
+  document.getElementById('hex-info').innerHTML = html;
+}
+
+function renderNinePalace(tianpan) {
+  const grid = document.getElementById('nine-palace');
+  let html = '';
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const isCenter = (r === 1 && c === 1);
+      const earthKey = DIGUAN[r][c];
+      const heavenKey = tianpan[r][c];
+      const pNum = PALACE_NUM[r][c];
+      const pDir = PALACE_DIR[r][c];
+
+      if (isCenter) {
+        // 中宫归藏
+        const gc = guiCang(tianpan);
+        html += `<div class="palace-cell center">
+          <span class="palace-num">${pNum}</span>
+          <span class="taiji">☯</span>
+          ${gc ? `<span class="guicang">归藏:${BAGUA[gc].name}</span>` : '<span class="guicang">太极</span>'}
+        </div>`;
+      } else {
+        const sx = getSixiang(heavenKey, earthKey);
+        const sxName = SIXIANG_NAME[sx];
+        const matched = isYinYangMatch(heavenKey, earthKey);
+        const hexN = getHexName(heavenKey, earthKey);
+        html += `<div class="palace-cell">
+          <span class="palace-num">${pNum}</span>
+          <span class="palace-dir">${pDir}</span>
+          <span class="earth-label">${BAGUA[earthKey].name}宫</span>
+          <span class="heaven-label">${BAGUA[heavenKey].yao} ${BAGUA[heavenKey].name}</span>
+          <span class="hex-name">${hexN}</span>
+          <span class="sixiang ${sx}">${sxName}${matched?'配':'失'}</span>
+        </div>`;
+      }
+    }
+  }
+  grid.innerHTML = html;
+}
+
+function renderSixiang(tianpan) {
+  const sec = document.getElementById('sec-sixiang');
+  let html = '<h3>☯ 阖辟往来四象</h3>';
+  html += '<p style="font-size:.78rem;color:var(--text2);margin-bottom:.6rem">乾坎艮震为阳主升(独坎降)，巽离坤兑为阴主降(独离升)</p>';
+
+  const positions = [
+    {r:0,c:1,label:'离九宫(上)·本卦上卦'},
+    {r:2,c:1,label:'坎一宫(下)·本卦下卦'},
+    {r:1,c:0,label:'震三宫(左)·变卦上卦'},
+    {r:1,c:2,label:'兑七宫(右)·变卦下卦'},
+    {r:0,c:2,label:'坤二宫(右上)·本卦上互'},
+    {r:2,c:0,label:'艮八宫(左下)·本卦下互'},
+    {r:0,c:0,label:'巽四宫(左上)·变卦上互'},
+    {r:2,c:2,label:'乾六宫(右下)·变卦下互'}
+  ];
+
+  for (const pos of positions) {
+    const hKey = tianpan[pos.r][pos.c];
+    const eKey = DIGUAN[pos.r][pos.c];
+    const sx = getSixiang(hKey, eKey);
+    const matched = isYinYangMatch(hKey, eKey);
+    const judgment = getSixiangJudgment(sx, matched);
+    const sxName = SIXIANG_NAME[sx];
+    const sxDesc = SIXIANG_DESC[sx];
+    const matchStr = matched ? '得配' : '失配';
+
+    html += `<div class="interp-card">
+      <h4>${pos.label}　<span class="tag tag-${sx}">${sxName}</span><span class="tag tag-${matched?'ji':'xiong'}">${matchStr}</span></h4>
+      <p>${BAGUA[hKey].name}(${BAGUA[hKey].yang?'阳':'阴'}·${getMotion(hKey)==='ascend'?'升':'降'}) + ${BAGUA[eKey].name}(${BAGUA[eKey].yang?'阳':'阴'}·${getMotion(eKey)==='ascend'?'升':'降'}) = ${sxDesc}</p>
+      <p style="margin-top:.3rem;color:var(--gold3)">${judgment}</p>
+    </div>`;
+  }
+
+  sec.innerHTML = html;
+}
+
+function renderYongshen() {
+  const sec = document.getElementById('sec-yongshen');
+  let html = '<h3>📍 方以类聚·用神定位</h3>';
+  html += '<p style="font-size:.78rem;color:var(--text2);margin-bottom:.6rem">问何事看何宫，此为用神起点，再以刚柔相推</p>';
+  html += '<div class="yongshen-grid">';
+  for (const key of ['qian','kun','zhen','xun','kan','li','gen','dui']) {
+    html += `<div class="yongshen-item"><span class="q">问${YONGSHEN[key].q}→</span><span class="a">${YONGSHEN[key].a}</span></div>`;
+  }
+  html += '</div>';
+  sec.innerHTML = html;
+}
+
+function renderDongYao(yaoData) {
+  const sec = document.getElementById('sec-dongyao');
+  const movingPositions = yaoData.map((y,i) => y.moving ? i : -1).filter(i => i >= 0);
+  const movingCount = movingPositions.length;
+  const rules = getDongYaoRule(movingCount, movingPositions);
+
+  let html = '<h3>⚡ 动爻断法</h3>';
+  html += '<ul class="dongyao-list">';
+  for (const r of rules) {
+    html += `<li>${r}</li>`;
+  }
+  html += '</ul>';
+
+  // 正推法示例
+  html += '<div class="interp-card" style="margin-top:.8rem"><h4>刚柔相推·正推法</h4>';
+  html += '<p style="font-size:.78rem;color:var(--text2)">从用神宫开始，看天盘卦为何卦，再转到该卦所在宫位，如此层层推去，直到伏位不动为止。</p>';
+  html += '<p style="font-size:.78rem;color:var(--text2);margin-top:.3rem">旁推法：遇伏位不动时，用旁通（错卦）继续推。乾↔坤、震↔巽、坎↔离、艮↔兑。</p>';
+  html += '</div>';
+
+  sec.innerHTML = html;
+}
+
+function renderGuicang(tianpan) {
+  const sec = document.getElementById('sec-guicang');
+  const gc = guiCang(tianpan);
+  let html = '<h3>🔮 中宫归藏</h3>';
+  if (gc) {
+    html += `<div class="interp-card">
+      <h4>四正归藏得 ${BAGUA[gc].name}卦 ${BAGUA[gc].yao}</h4>
+      <p>归藏法：四正（离坎震兑）天盘卦同位相加，阴见阴、阳见阳为阴爻，阴阳异为阳爻。中宫为太极，"神无方而易无体"，归藏入中则有象可见。</p>
+      <p style="margin-top:.3rem;color:var(--gold3)">${BAGUA[gc].name}：${BAGUA[gc].nature}·${BAGUA[gc].dir}·${BAGUA[gc].wu}</p>
+    </div>`;
+  } else {
+    html += '<div class="interp-card"><p>中宫太极，无方无体</p></div>';
+  }
+  sec.innerHTML = html;
+}
+
+// ===== Background Animation =====
+function initBgCanvas() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h;
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const particles = [];
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * w;
+      this.y = Math.random() * h;
+      this.size = Math.random() * 1.8 + 0.4;
+      this.speedY = -Math.random() * 0.25 - 0.08;
+      this.speedX = (Math.random() - 0.5) * 0.15;
+      this.opacity = Math.random() * 0.4 + 0.08;
+      this.life = Math.random() * 250 + 120;
+      this.age = 0;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      this.age++;
+      if (this.age > this.life || this.y < -10) this.reset();
+    }
+    draw() {
+      const fade = 1 - this.age / this.life;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,169,110,${this.opacity * fade})`;
+      ctx.fill();
+    }
+  }
+  for (let i = 0; i < 50; i++) particles.push(new Particle());
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+initBgCanvas();
+
+// ===== PWA =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>
