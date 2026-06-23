@@ -784,13 +784,13 @@ function judgeFootball(hexagram, divMonth, divDay, matchMonth, matchDay, canDraw
   // 弱不克旺
   else if (shiKeYing && !shiStrong) {
     if (yingMu) { draw = canDraw; reasoning.push('弱不克旺，旺火入墓不反克弱水' + (draw ? '，和局' : '')); }
-    else if (!yingKeShi && Math.abs(shiScore - yingScore) <= 5 && canDraw) { draw = true; reasoning.push('弱不克旺，旺者不克弱者且力量接近，和局'); }
-    else { yingWin = true; reasoning.push('弱不克旺，应方反胜'); }
+    else if (!yingKeShi && Math.abs(shiScore - yingScore) <= 3 && canDraw && !isShiYingChong) { draw = true; reasoning.push('弱不克旺，旺者不克弱者且力量接近，和局'); }
+    else { yingWin = true; reasoning.push('弱不克旺' + (isShiYingChong?'且六冲散开':'') + '，应方反胜'); }
   }
   else if (yingKeShi && !yingStrong) {
     if (shiMu) { draw = canDraw; reasoning.push('弱不克旺，旺者入墓不反制' + (draw ? '，和局' : '')); }
-    else if (!shiKeYing && Math.abs(shiScore - yingScore) <= 5 && canDraw) { draw = true; reasoning.push('弱不克旺，旺者不克弱者且力量接近，和局'); }
-    else { shiWin = true; reasoning.push('弱不克旺，世方反胜'); }
+    else if (!shiKeYing && Math.abs(shiScore - yingScore) <= 3 && canDraw && !isShiYingChong) { draw = true; reasoning.push('弱不克旺，旺者不克弱者且力量接近，和局'); }
+    else { shiWin = true; reasoning.push('弱不克旺' + (isShiYingChong?'且六冲散开':'') + '，世方反胜'); }
   }
   // 4. 旺入墓
   else if (shiMu && shiStrong && !yingMu) {
