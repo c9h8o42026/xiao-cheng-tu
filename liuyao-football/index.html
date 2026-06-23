@@ -755,13 +755,21 @@ function judgeFootball(hexagram, divMonth, divDay, matchMonth, matchDay, canDraw
   }
   // 2. 月破判断
   else if (shiPo && !yingPo) {
-    if (yingMu && canDraw) { draw = true; reasoning.push('世月破但应入墓不能反制，和局'); }
+    if (shiMu && !yingMu) {
+      // 世方月破+入墓=废爻,应方即使弱也胜
+      yingWin = true; reasoning.push('世爻月破入墓无气，应方胜');
+    }
+    else if (yingMu && canDraw) { draw = true; reasoning.push('世月破但应入墓不能反制，和局'); }
     else if (yingMu) { yingWin = true; reasoning.push('世月破无气，应虽入墓但世更衰，应方胜'); }
     else if (canDraw) { draw = true; reasoning.push('世爻月破无气，和局'); }
     else { yingWin = true; reasoning.push('世爻月破无气，应方胜'); }
   }
   else if (yingPo && !shiPo) {
-    if (shiMu && canDraw) { draw = true; reasoning.push('应月破但世入墓不能反制，和局'); }
+    if (yingMu && !shiMu) {
+      // 应方月破+入墓=废爻,世方即使弱也胜
+      shiWin = true; reasoning.push('应爻月破入墓无气，世方胜');
+    }
+    else if (shiMu && canDraw) { draw = true; reasoning.push('应月破但世入墓不能反制，和局'); }
     else if (shiMu) { shiWin = true; reasoning.push('应月破无气，世虽入墓但应更衰，世方胜'); }
     else if (canDraw) { draw = true; reasoning.push('应爻月破无气，和局'); }
     else { shiWin = true; reasoning.push('应爻月破无气，世方胜'); }
