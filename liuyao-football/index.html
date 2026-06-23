@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>六爻足球预测系统</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg:#0f0f1a; --card:#1a1a2e; --card2:#22223a; --border:#333355;
+  --text:#e0e0f0; --text2:#8888aa; --gold:#d4af37; --red:#e74c3c; --green:#2ecc71; --blue:#3498db; --purple:#9b59b6;
+  --yang:#e74c3c; --yin:#3498db;
+}
+body { background:var(--bg); color:var(--text); font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size:14px; line-height:1.6; min-height:100vh; }
+.tab-bar { display:flex; position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--border); z-index:100; max-width:600px; margin:0 auto; }
+.tab { flex:1; padding:10px 4px; text-align:center; cursor:pointer; color:var(--text2); transition:color .2s; font-size:12px; }
+.tab.active { color:var(--gold); }
+.tab .icon { font-size:20px; display:block; margin-bottom:2px; }
+.container { max-width:600px; margin:0 auto; padding:12px 12px 70px; }
+h1 { font-size:18px; color:var(--gold); text-align:center; margin:10px 0 16px; }
+h2 { font-size:15px; color:var(--gold); margin:14px 0 8px; border-bottom:1px solid var(--border); padding-bottom:4px; }
+h3 { font-size:13px; color:var(--text); margin:10px 0 6px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px; }
+.card2 { background:var(--card2); border-radius:6px; padding:10px; margin:8px 0; }
+label { display:block; margin:6px 0 3px; font-size:13px; color:var(--text2); }
+input, select { width:100%; padding:8px 10px; background:var(--card2); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:14px; }
+input:focus, select:focus { outline:none; border-color:var(--gold); }
+.btn { display:block; width:100%; padding:12px; background:var(--gold); color:#000; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-align:center; margin:10px 0; }
+.btn:active { opacity:.8; }
+.btn-secondary { background:var(--card2); color:var(--gold); border:1px solid var(--gold); }
+.btn-sm { padding:6px 12px; font-size:13px; width:auto; display:inline-block; }
+.row { display:flex; gap:8px; }
+.row > * { flex:1; }
+.hidden { display:none; }
+
+/* 卦象显示 */
+.hexagram-display { background:var(--card2); border-radius:8px; padding:12px; margin:8px 0; }
+.yao-row { display:flex; align-items:center; padding:4px 0; border-bottom:1px solid var(--border); font-size:13px; gap:6px; }
+.yao-row:last-child { border-bottom:none; }
+.yao-num { width:20px; text-align:center; color:var(--text2); font-size:11px; }
+.yao-symbol { width:30px; text-align:center; }
+.yao-symbol .yang { display:inline-block; width:24px; height:3px; background:var(--yang); }
+.yao-symbol .yin { display:inline-block; width:10px; height:3px; background:var(--yin); margin:0 2px; }
+.yao-liuqin { width:40px; text-align:center; font-size:12px; }
+.yao-dizhi { width:50px; text-align:center; font-size:12px; }
+.yao-shiying { width:30px; text-align:center; font-size:11px; color:var(--gold); }
+.yao-dong { width:20px; text-align:center; font-size:12px; color:var(--red); }
+.yao-info { flex:1; font-size:11px; color:var(--text2); }
+.yao-bian { width:50px; text-align:center; font-size:11px; color:var(--green); }
+
+/* 判断结果 */
+.judgment { background:var(--card2); border-radius:8px; padding:12px; margin:8px 0; }
+.judgment-result { text-align:center; font-size:18px; font-weight:bold; padding:10px; border-radius:6px; margin-bottom:8px; }
+.judgment-win { background:rgba(46,204,113,.15); color:var(--green); }
+.judgment-lose { background:rgba(231,76,60,.15); color:var(--red); }
+.judgment-draw { background:rgba(52,152,219,.15); color:var(--blue); }
+.comparison { display:flex; gap:8px; margin:8px 0; }
+.comparison > div { flex:1; background:var(--card); border-radius:6px; padding:8px; }
+.comparison h4 { font-size:12px; color:var(--gold); margin-bottom:4px; }
+.comparison .team { font-size:13px; font-weight:bold; margin-bottom:4px; }
+.comparison .stats { font-size:11px; color:var(--text2); line-height:1.8; }
+.stat-line { display:flex; justify-content:space-between; padding:1px 0; }
+.stat-label { color:var(--text2); }
+.stat-value { color:var(--text); }
+
+/* 占例列表 */
+.example-item { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:10px; margin:6px 0; cursor:pointer; position:relative; }
+.example-item:active { background:var(--card2); }
+.example-header { display:flex; justify-content:space-between; align-items:center; }
+.example-num { color:var(--gold); font-size:12px; }
+.example-teams { font-size:13px; margin:4px 0; }
+.example-result { font-size:11px; color:var(--text2); }
+.example-correct { color:var(--green); font-size:11px; }
+.example-wrong { color:var(--red); font-size:11px; }
+.example-actions { position:absolute; top:8px; right:8px; display:flex; gap:6px; }
+.example-actions .mini-btn { font-size:11px; padding:2px 8px; border-radius:4px; border:1px solid var(--border); background:var(--card2); color:var(--text2); cursor:pointer; }
+.example-actions .mini-btn:active { background:var(--border); }
+.example-actions .mini-btn.danger { color:var(--red); border-color:var(--red); }
+.save-section { background:var(--card2); border-radius:8px; padding:10px; margin:10px 0; }
+.save-section input { width:100%; padding:6px 8px; background:var(--card); border:1px solid var(--border); border-radius:4px; color:var(--text); font-size:13px; margin:3px 0; }
+.save-section .row { display:flex; gap:8px; }
+.save-section .row > div { flex:1; }
+.edit-section { background:var(--card2); border-radius:8px; padding:12px; margin:8px 0; }
+.edit-section label { font-size:11px; color:var(--text2); display:block; margin-top:6px; }
+.edit-section input, .edit-section select { width:100%; padding:6px 8px; background:var(--card); border:1px solid var(--border); border-radius:4px; color:var(--text); font-size:13px; }
+.section-title { color:var(--gold); font-size:15px; margin:16px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--border); }
+
+/* 起卦区 */
+.coin-area { text-align:center; padding:20px; }
+.coin { display:inline-block; width:50px; height:50px; border-radius:50%; margin:5px; font-size:24px; line-height:50px; }
+.coin-yang { background:var(--yang); color:#fff; }
+.coin-yin { background:var(--card2); color:var(--text); border:2px solid var(--border); }
+.coin-tossing { animation:spin .5s linear infinite; }
+@keyframes spin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+.toss-result { margin:10px 0; font-size:14px; color:var(--text2); }
+.yao-progress { display:flex; gap:4px; justify-content:center; margin:10px 0; }
+.yao-progress-item { width:24px; height:24px; border:1px solid var(--border); border-radius:4px; line-height:24px; text-align:center; font-size:12px; }
+.yao-progress-item.done { background:var(--card2); }
+.yao-progress-item.active { border-color:var(--gold); background:rgba(212,175,55,.1); }
+
+/* 手动输入 */
+.manual-yao { display:flex; align-items:center; gap:10px; margin:6px 0; }
+.manual-yao label { width:50px; margin:0; }
+.manual-yao select { flex:1; }
+
+.detail-toggle { cursor:pointer; color:var(--gold); font-size:12px; margin:6px 0; }
+.detail-content { font-size:11px; color:var(--text2); line-height:1.8; }
+.shi-ying-tag { display:inline-block; padding:1px 4px; border-radius:3px; font-size:10px; }
+.shi-tag { background:rgba(212,175,55,.2); color:var(--gold); }
+.ying-tag { background:rgba(155,89,182,.2); color:var(--purple); }
+.dong-tag { background:rgba(231,76,60,.2); color:var(--red); }
+
+/* 旺相色彩 */
+.wang { color:var(--red); font-weight:bold; }
+.xiang { color:var(--green); font-weight:bold; }
+.ci { color:var(--blue); }
+.qi { color:var(--text2); }
+.xiuqiu { color:#555; text-decoration:line-through; }
+.po { color:var(--red); }
+.ling { color:var(--gold); font-weight:bold; }
+
+.warn { color:var(--red); font-size:12px; margin:4px 0; }
+.note { color:var(--text2); font-size:12px; margin:4px 0; }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <!-- 内容动态渲染 -->
+</div>
+
+<div class="tab-bar" id="tabBar">
+  <div class="tab active" data-tab="cast"><span class="icon">☵</span>起卦</div>
+  <div class="tab" data-tab="analyze"><span class="icon">☲</span>分析</div>
+  <div class="tab" data-tab="examples"><span class="icon">⚽</span>占例</div>
+  <div class="tab" data-tab="theory"><span class="icon">📖</span>原理</div>
+</div>
+
+<script>
+// ========== 核心数据 ==========
+
+const TIANGAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const DIZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const WUXING_NAMES = ['金','水','木','火','土'];
+
+// 地支→五行
+const ZHI_WX = {子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
+// 地支阴阳
+const ZHI_YY = {子:'阳',丑:'阴',寅:'阳',卯:'阴',辰:'阳',巳:'阴',午:'阳',未:'阴',申:'阳',酉:'阴',戌:'阳',亥:'阴'};
+// 地支五行属性数字
+const ZHI_WXN = {子:1,丑:4,寅:2,卯:2,辰:4,巳:3,午:3,未:4,申:0,酉:0,戌:4,亥:1};
+
+// 五行生克 (0金 1水 2木 3火 4土)
+const WX_SHENG = [1,2,3,4,0]; // 金→水→木→火→土→金
+const WX_KE = [2,3,4,0,1]; // 金克木,水克火,木克土,火克金,土克水
+
+// 六合
+const LIUHE = {子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'};
+// 六冲
+const LIUCHONG = {子:'午',午:'子',丑:'未',未:'丑',寅:'申',申:'寅',卯:'酉',酉:'卯',辰:'戌',戌:'辰',巳:'亥',亥:'巳'};
+// 三合局: 三个地支齐备即成局, 合化为对应五行
+const SANHE = [
+  {branches:['亥','卯','未'], wx:'木'},  // 亥卯未合木
+  {branches:['寅','午','戌'], wx:'火'},  // 寅午戌合火
+  {branches:['巳','酉','丑'], wx:'金'},  // 巳酉丑合金
+  {branches:['申','子','辰'], wx:'水'}   // 申子辰合水
+];
+
+// 八卦定义 (bit从下到上: line1, line2, line3)
+const BAGUA = {
+  '干': {wx:'金', yy:'阳', start:'子', bits:[1,1,1]},
+  '兑': {wx:'金', yy:'阴', start:'巳', bits:[1,1,0]},
+  '离': {wx:'火', yy:'阴', start:'卯', bits:[1,0,1]},
+  '震': {wx:'木', yy:'阳', start:'亥', bits:[1,0,0]},
+  '巽': {wx:'木', yy:'阴', start:'丑', bits:[0,1,1]},
+  '坎': {wx:'水', yy:'阳', start:'寅', bits:[0,1,0]},
+  '艮': {wx:'土', yy:'阳', start:'辰', bits:[0,0,1]},
+  '坤': {wx:'土', yy:'阴', start:'未', bits:[0,0,0]}
+};
+
+// 八卦反象(错卦)
+const CUOGUA = {'干':'坤','坤':'干','兑':'艮','艮':'兑','离':'坎','坎':'离','震':'巽','巽':'震'};
+
+// 八卦自然序 (先天卦序)
+const BAGUA_BY_BITS = (bits) => {
+  const s = bits.join('');
+  return {'111':'干','110':'兑','101':'离','100':'震','011':'巽','010':'坎','001':'艮','000':'坤'}[s];
+};
+
+// 64卦名 (上卦_下卦 → 卦名)
+const GUA64 = {
+  '干_干':'干为天','坤_坤':'坤为地','坎_坎':'坎为水','离_离':'离为火',
+  '震_震':'震为雷','巽_巽':'巽为风','艮_艮':'艮为山','兑_兑':'兑为泽',
+  '干_巽':'天风姤','干_艮':'天山遁','干_坤':'天地否','干_离':'天火同人','干_坎':'天水讼','干_震':'天雷无妄','干_兑':'天泽履',
+  '坤_干':'地天泰','坤_坎':'地水师','坤_震':'地雷复','坤_艮':'地山谦','坤_巽':'地风升','坤_离':'地火明夷','坤_兑':'地泽临',
+  '坎_干':'水天需','坎_兑':'水泽节','坎_离':'水火既济','坎_震':'水雷屯','坎_巽':'水风井','坎_艮':'水山蹇','坎_坤':'水地比',
+  '离_干':'火天大有','离_兑':'火泽睽','离_震':'火雷噬嗑','离_巽':'火风鼎','离_坎':'火水未济','离_艮':'火山旅','离_坤':'火地晋',
+  '震_干':'雷天大壮','震_兑':'雷泽归妹','震_离':'雷火丰','震_巽':'雷风恒','震_坎':'雷水解','震_艮':'雷山小过','震_坤':'雷地豫',
+  '巽_干':'风天小畜','巽_兑':'风泽中孚','巽_离':'风火家人','巽_震':'风雷益','巽_坎':'风水涣','巽_艮':'风山渐','巽_坤':'风地观',
+  '艮_干':'山天大畜','艮_兑':'山泽损','艮_离':'山火贲','艮_震':'山雷颐','艮_坎':'山水蒙','艮_巽':'山风蛊','艮_坤':'山地剥',
+  '兑_干':'泽天夬','兑_离':'泽火革','兑_震':'泽雷随','兑_巽':'泽风大过','兑_坎':'泽水困','兑_艮':'泽山咸','兑_坤':'泽地萃'
+};
+
+// 世应位置 (按宫位0-7: [世爻, 应爻], 爻位1-6)
+const SHIYING = [
+  [6,3],[1,4],[2,5],[3,6],[4,1],[5,2],[4,1],[3,6]
+];
+
+// 六亲 (根据宫五行)
+const LIUQIN_MAP = {
+  0: {parent:'土',子孙:'水',妻财:'木',官鬼:'火',兄弟:'金'}, // 金宫
+  1: {parent:'金',子孙:'木',妻财:'火',官鬼:'土',兄弟:'水'}, // 水宫
+  2: {parent:'水',子孙:'火',妻财:'土',官鬼:'金',兄弟:'木'}, // 木宫
+  3: {parent:'木',子孙:'土',妻财:'金',官鬼:'水',兄弟:'火'}, // 火宫
+  4: {parent:'火',子孙:'金',妻财:'水',官鬼:'木',兄弟:'土'}  // 土宫
+};
+
+// 地支→六亲名 (根据五行)
+const WX_TO_LIUQIN = (lineWX, palaceWX) => {
+  if (lineWX === palaceWX) return '兄弟';
+  if (WX_SHENG[WUXING_NAMES.indexOf(palaceWX)] === WUXING_NAMES.indexOf(lineWX)) return '子孙'; // 宫生我
+  if (WX_SHENG[WUXING_NAMES.indexOf(lineWX)] === WUXING_NAMES.indexOf(palaceWX)) return '父母'; // 我生宫 → 宫为父母
+  // 修正: 生我者父母, 我生者子孙, 我克者妻财, 克我者官鬼
+  const pIdx = WUXING_NAMES.indexOf(palaceWX);
+  const lIdx = WUXING_NAMES.indexOf(lineWX);
+  if (WX_SHENG[pIdx] === lIdx) return '子孙'; // 宫生爻 → 子孙
+  if (WX_SHENG[lIdx] === pIdx) return '父母'; // 爻生宫 → 父母(生我者)
+  if (WX_KE[pIdx] === lIdx) return '妻财'; // 宫克爻 → 妻财(我克者)
+  if (WX_KE[lIdx] === pIdx) return '官鬼'; // 爻克宫 → 官鬼(克我者)
+  return '兄弟';
+};
+
+// 旺相休囚表 (月建→各五行状态)
+// 返回: {旺:wx, 相:wx, 次:wx, 休囚:[wx,...]}
+function getWangXiang(monthZhi) {
+  const mwx = ZHI_WX[monthZhi];
+  const mIdx = WUXING_NAMES.indexOf(mwx);
+  const wang = mwx; // 同月建五行
+  const xiang = WUXING_NAMES[WX_SHENG[mIdx]]; // 月生
+  const xiu = WUXING_NAMES[WX_KE[mIdx]]; // 月克此 → 死
+  const qiu = WUXING_NAMES.indexOf(mwx) === mIdx ? null : null;
+  // 休: 我生月(泄), 囚: 我克月, 死: 月克我
+  const xiuEle = WUXING_NAMES[WX_SHENG[mIdx]]; // 月生→相, not 休
+  // 修正:
+  // 旺=同我, 相=生我, 休=我生(泄), 囚=我克, 死=克我
+  const wangEle = mwx;
+  const xiangEle = WUXING_NAMES[WX_SHENG[mIdx]]; // 生我者→月生爻→相
+  // 等等: WX_SHENG[mIdx] 是"月所生之物" = 月生→相
+  // 我生月 = 爻生月 = 泄气 = 休
+  // WX_SHENG 的反方向: 谁生月? WX_SHENG.indexOf(mIdx)
+  const xiuEle2 = WUXING_NAMES[WX_SHENG.indexOf(mIdx)]; // 谁生月 → 我生月 → 休(泄)
+  const qiuEle = WUXING_NAMES[WX_KE[mIdx]]; // 月克→死
+  const qiuEle2 = WUXING_NAMES[WX_KE.indexOf(mIdx)]; // 克月→囚
+
+  return {
+    wang: wangEle,
+    xiang: xiangEle,
+    xiu: xiuEle2, // 泄气
+    qiu: qiuEle2, // 囚
+    si: qiuEle // 死
+  };
+}
+
+// 长生帝旺墓绝表
+const CHANGSHENG = {
+  '火': {长生:'寅', 帝旺:'午', 墓:'戌', 绝:'亥'},
+  '水': {长生:'申', 帝旺:'子', 墓:'辰', 绝:'巳'},
+  '木': {长生:'亥', 帝旺:'卯', 墓:'未', 绝:'申'},
+  '金': {长生:'巳', 帝旺:'酉', 墓:'丑', 绝:'寅'},
+  '土': {长生:'寅', 帝旺:'午', 墓:'戌', 绝:'亥'} // 土同火(火生土)
+};
+
+// 旬空 (根据日干支)
+function getXunkong(dayGanZhi) {
+  const ganIdx = TIANGAN.indexOf(dayGanZhi[0]);
+  const zhiIdx = DIZHI.indexOf(dayGanZhi[1]);
+  // 甲子旬空戌亥, 甲戌旬空申酉...
+  const startZhi = (ganIdx) % 12; // 甲对应的地支起始
+  // 旬首 = 甲+某支, 空亡 = 旬首后第10,11个地支
+  const xunStart = zhiIdx - ganIdx;
+  const kong1 = DIZHI[(xunStart + 10) % 12];
+  const kong2 = DIZHI[(xunStart + 11) % 12];
+  return [kong1, kong2];
+}
+
+// 月破 (月支冲)
+function getYuepo(monthZhi) {
+  return LIUCHONG[monthZhi];
+}
+
+// ========== 八宫系统 ==========
+
+// 生成八宫64卦表
+function generateBagong() {
+  const palaces = ['干','兑','离','震','巽','坎','艮','坤'];
+  const result = {}; // key: hexagram_name → {palace, position, shi, ying}
+  
+  palaces.forEach(palace => {
+    const base = BAGUA[palace].bits;
+    const lines = [...base, ...base]; // 6 lines, bottom to top
+    
+    for (let pos = 0; pos < 8; pos++) {
+      const l = [...lines];
+      if (pos >= 1) l[0] = 1 - l[0]; // 一世
+      if (pos >= 2) l[1] = 1 - l[1]; // 二世
+      if (pos >= 3) l[2] = 1 - l[2]; // 三世
+      if (pos >= 4) l[3] = 1 - l[3]; // 四世
+      if (pos >= 5) l[4] = 1 - l[4]; // 五世
+      if (pos >= 6) l[3] = 1 - l[3]; // 游魂(恢复4爻)
+      if (pos >= 7) { l[0] = 1 - l[0]; l[1] = 1 - l[1]; l[2] = 1 - l[2]; } // 归魂(恢复初二三爻)
+      
+      const lowerBits = [l[0], l[1], l[2]];
+      const upperBits = [l[3], l[4], l[5]];
+      const lowerGua = BAGUA_BY_BITS(lowerBits);
+      const upperGua = BAGUA_BY_BITS(upperBits);
+      const name = GUA64[upperGua + '_' + lowerGua];
+      if (name) {
+        result[name] = {
+          palace: palace,
+          position: pos,
+          upperGua: upperGua,
+          lowerGua: lowerGua,
+          lines: l,
+          shi: SHIYING[pos][0],
+          ying: SHIYING[pos][1]
+        };
+      }
+    }
+  });
+  return result;
+}
+
+const BAGONG_TABLE = generateBagong();
+
+// ========== 纳甲 ==========
+
+function getNajia(trigram) {
+  const info = BAGUA[trigram];
+  const isYang = info.yy === '阳';
+  const startIdx = DIZHI.indexOf(info.start);
+  const positions = [];
+  
+  for (let i = 0; i < 12; i++) {
+    let zhi;
+    if (isYang) {
+      zhi = DIZHI[(startIdx + i) % 12];
+    } else {
+      zhi = DIZHI[(startIdx - i + 12) % 12];
+    }
+    if (ZHI_YY[zhi] === info.yy) positions.push(zhi);
+  }
+  
+  return {
+    inner: positions.slice(0, 3),  // 下卦1,2,3爻
+    outer: positions.slice(3, 6)   // 上卦4,5,6爻
+  };
+}
+
+// ========== 排卦核心 ==========
+
+function castHexagram(yaoTypes) {
+  // yaoTypes: array of 6 (from bottom to top), each: '少阳'|'少阴'|'老阳'|'老阴'
+  // 返回完整卦象信息
+  
+  const lines = yaoTypes.map(t => {
+    if (t === '少阳' || t === '老阳') return 1;
+    return 0;
+  });
+  
+  // 本卦上下卦
+  const lowerBits = [lines[0], lines[1], lines[2]];
+  const upperBits = [lines[3], lines[4], lines[5]];
+  const lowerGua = BAGUA_BY_BITS(lowerBits);
+  const upperGua = BAGUA_BY_BITS(upperBits);
+  const benName = GUA64[upperGua + '_' + lowerGua];
+  
+  // 变卦
+  const bianLines = yaoTypes.map(t => {
+    if (t === '老阳') return 0; // 阳变阴
+    if (t === '老阴') return 1; // 阴变阳
+    return t === '少阳' ? 1 : 0;
+  });
+  
+  const bianLowerBits = [bianLines[0], bianLines[1], bianLines[2]];
+  const bianUpperBits = [bianLines[3], bianLines[4], bianLines[5]];
+  const bianLowerGua = BAGUA_BY_BITS(bianLowerBits);
+  const bianUpperGua = BAGUA_BY_BITS(bianUpperBits);
+  const bianName = GUA64[bianUpperGua + '_' + bianLowerGua];
+  
+  // 宫位信息
+  const palaceInfo = BAGONG_TABLE[benName];
+  if (!palaceInfo) return null;
+  
+  const palace = palaceInfo.palace;
+  const palaceWX = BAGUA[palace].wx;
+  const shiPos = palaceInfo.shi;
+  const yingPos = palaceInfo.ying;
+  
+  // 纳甲
+  const benNajia = {
+    lower: getNajia(lowerGua),
+    upper: getNajia(upperGua)
+  };
+  const bianNajia = {
+    lower: getNajia(bianLowerGua),
+    upper: getNajia(bianUpperGua)
+  };
+  
+  // 组装6爻信息 (从底到顶, 爻1-6)
+  const yaoData = [];
+  for (let i = 0; i < 6; i++) {
+    const isUpper = i >= 3;
+    const idx = isUpper ? i - 3 : i;
+    const najia = isUpper ? benNajia.upper : benNajia.lower;
+    // 下卦用inner, 上卦用outer
+    const branch = isUpper ? benNajia.upper.outer[idx] : benNajia.lower.inner[idx];
+    const wx = ZHI_WX[branch];
+    const liuqin = WX_TO_LIUQIN(wx, palaceWX);
+    const isDong = (yaoTypes[i] === '老阳' || yaoTypes[i] === '老阴');
+    const isShi = (i + 1) === shiPos;
+    const isYing = (i + 1) === yingPos;
+    
+    // 变卦信息
+    let bianBranch = null, bianWX = null, bianLQ = null;
+    if (isDong) {
+      // 变卦: 下卦用inner, 上卦用outer
+      bianBranch = isUpper ? bianNajia.upper.outer[idx] : bianNajia.lower.inner[idx];
+      bianWX = ZHI_WX[bianBranch];
+      bianLQ = WX_TO_LIUQIN(bianWX, palaceWX);
+    }
+    
+    yaoData.push({
+      pos: i + 1,
+      type: yaoTypes[i],
+      isYang: lines[i] === 1,
+      isDong: isDong,
+      branch: branch,
+      wx: wx,
+      liuqin: liuqin,
+      isShi: isShi,
+      isYing: isYing,
+      bianBranch: bianBranch,
+      bianWX: bianWX,
+      bianLQ: bianLQ
+    });
+  }
+  
+  return {
+    benName: benName,
+    bianName: bianName,
+    palace: palace,
+    palaceWX: palaceWX,
+    upperGua: upperGua,
+    lowerGua: lowerGua,
+    bianUpperGua: bianUpperGua,
+    bianLowerGua: bianLowerGua,
+    shiPos: shiPos,
+    yingPos: yingPos,
+    yaoData: yaoData,
+    yaoTypes: yaoTypes
+  };
+}
+
+// ========== 衰旺分析 ==========
+
+function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
+  const result = {
+    wangxiang: '',    // 旺/相/次/气/休囚
+    states: [],       // 状态列表
+    strength: 0,      // 力量分值
+  };
+  
+  const yaoWX = yao.wx;
+  const mWX = ZHI_WX[monthZhi];
+  const dWX = ZHI_WX[dayZhi];
+  const wx = getWangXiang(monthZhi);
+  
+  // 月建衰旺
+  if (yaoWX === wx.wang) {
+    if (yao.branch === monthZhi) {
+      result.wangxiang = '旺';
+      result.states.push('月令');
+      result.strength += 5;
+    } else {
+      result.wangxiang = '次';
+      result.states.push('次');
+      result.strength += 3;
+    }
+  } else if (yaoWX === wx.xiang) {
+    result.wangxiang = '相';
+    result.states.push('相');
+    result.strength += 3;
+  } else if (yaoWX === wx.xiu) {
+    result.wangxiang = '休';
+    result.states.push('休(泄)');
+    result.strength -= 1;
+  } else if (yaoWX === wx.qiu) {
+    result.wangxiang = '囚';
+    result.states.push('囚');
+    result.strength -= 2;
+  } else if (yaoWX === wx.si) {
+    result.wangxiang = '死';
+    result.states.push('死');
+    result.strength -= 3;
+  }
+  
+  // 月破
+  const yuepo = LIUCHONG[monthZhi];
+  if (yao.branch === yuepo) {
+    result.states.push('月破');
+    result.strength -= 3;
+  }
+  
+  // 月合
+  if (LIUHE[monthZhi] === yao.branch) {
+    result.states.push('月合');
+    result.strength += 1;
+  }
+  
+  // 日令(拱)
+  if (yao.branch === dayZhi) {
+    result.states.push('日令');
+    result.strength += 3;
+  }
+  
+  // 日生/日克
+  const dIdx = WUXING_NAMES.indexOf(dWX);
+  const yIdx = WUXING_NAMES.indexOf(yaoWX);
+  if (WX_SHENG[dIdx] === yIdx) {
+    result.states.push('日生');
+    result.strength += 2;
+  }
+  if (WX_KE[dIdx] === yIdx) {
+    result.states.push('日克');
+    result.strength -= 2;
+  }
+  if (WX_KE[yIdx] === dIdx) {
+    result.states.push('日受克'); // 爻克日
+  }
+  
+  // 日合
+  if (LIUHE[dayZhi] === yao.branch) {
+    result.states.push('日合');
+    result.strength += 1;
+  }
+  
+  // 日冲(暗动)
+  if (LIUCHONG[dayZhi] === yao.branch) {
+    if (yao.isDong) {
+      result.states.push('日冲(动)');
+    } else {
+      result.states.push('日冲(暗动)');
+      result.strength += 1;
+    }
+  }
+  
+  // 长生帝旺墓绝 (以日支查爻之五行所处的十二长生位)
+  const cs = CHANGSHENG[yaoWX];
+  if (cs) {
+    if (dayZhi === cs.长生) { result.states.push('长生'); result.strength += 1; }
+    if (dayZhi === cs.帝旺) { result.states.push('帝旺'); result.strength += 2; }
+    if (dayZhi === cs.墓) { result.states.push('入墓'); result.strength -= 2; }
+    if (dayZhi === cs.绝) { result.states.push('绝'); result.strength -= 2; }
+  }
+  
+  // 旬空 (深度规则) — 需日干才能算
+  const kong = dayGan ? getXunkong(dayGan + dayZhi) : [];
+  const isKong = kong.includes(yao.branch);
+  if (isKong) {
+    result.isKong = true;
+    result.states.push('旬空');
+    result.strength -= 3;
+    // 空亡不受生(月令/月生/日生对空爻无效)
+    // 但暗动可解空
+    if (result.states.includes('日冲(暗动)')) {
+      result.states.push('冲空(解空)');
+      result.strength += 2;
+      result.isKong = false;
+    }
+    if (yao.branch === dayZhi) {
+      result.states.push('填实(解空)');
+      result.strength += 3;
+      result.isKong = false;
+    }
+  }
+  // 动化空
+  if (yao.isDong && yao.bianBranch && kong.includes(yao.bianBranch)) {
+    result.states.push('动化空');
+    result.strength -= 4;
+    result.bianKong = true;
+  }
+  
+  // 动爻
+  if (yao.isDong) {
+    result.states.push('动');
+    result.strength += 1;
+  }
+  
+  // 回克/回生
+  if (yao.isDong && yao.bianBranch) {
+    const bWX = yao.bianWX;
+    const bIdx = WUXING_NAMES.indexOf(bWX);
+    if (WX_KE[bIdx] === yIdx) {
+      result.states.push('回克');
+      result.strength -= 2;
+    }
+    if (WX_SHENG[bIdx] === yIdx) {
+      result.states.push('回生');
+      result.strength += 1;
+    }
+    // 进神/退神
+    const curIdx = DIZHI.indexOf(yao.branch);
+    const bianIdx = DIZHI.indexOf(yao.bianBranch);
+    if (yao.liuqin === yao.bianLQ) {
+      // 同六亲不同地支 → 进神或退神
+      if (yao.isYang) {
+        // 阳爻: 顺时针为进
+        if ((bianIdx - curIdx + 12) % 12 === 2 || (bianIdx - curIdx + 12) % 12 === 2) {
+          // 简化判断
+        }
+      }
+    }
+  }
+  
+  return result;
+}
+
+// ========== 足球比赛判断 ==========
+
+function judgeFootball(hexagram, divMonth, divDay, matchMonth, matchDay, canDraw, divDayGan, matchDayGan) {
+  const shiYao = hexagram.yaoData.find(y => y.isShi);
+  const yingYao = hexagram.yaoData.find(y => y.isYing);
+  
+  // 分析测算日和比赛日各自的衰旺
+  const shiDiv = analyzeYao(shiYao, divMonth, divDay, divDayGan);
+  const shiMatch = analyzeYao(shiYao, matchMonth, matchDay, matchDayGan);
+  const yingDiv = analyzeYao(yingYao, divMonth, divDay, divDayGan);
+  const yingMatch = analyzeYao(yingYao, matchMonth, matchDay, matchDayGan);
+  
+  // 综合力量 (测算日 + 比赛日)
+  const shiScore = shiDiv.strength + shiMatch.strength;
+  const yingScore = yingDiv.strength + yingMatch.strength;
+  
+  const allStates = {
+    shi: {
+      div: shiDiv,
+      match: shiMatch,
+      score: shiScore,
+      branch: shiYao.branch,
+      wx: shiYao.wx,
+      liuqin: shiYao.liuqin,
+      isDong: shiYao.isDong
+    },
+    ying: {
+      div: yingDiv,
+      match: yingMatch,
+      score: yingScore,
+      branch: yingYao.branch,
+      wx: yingYao.wx,
+      liuqin: yingYao.liuqin,
+      isDong: yingYao.isDong
+    }
+  };
+  
+  // 判断逻辑
+  let prediction = '';
+  let reasoning = [];
+  
+  const shiWX = shiYao.wx;
+  const yingWX = yingYao.wx;
+  const sIdx = WUXING_NAMES.indexOf(shiWX);
+  const yIdx = WUXING_NAMES.indexOf(yingWX);
+  
+  // 旬空深度判断(两天都旬空才不能胜)
+  const shiBothKong = (shiDiv.isKong || shiDiv.states.includes('旬空')) && (shiMatch.isKong || shiMatch.states.includes('旬空'));
+  const yingBothKong = (yingDiv.isKong || yingDiv.states.includes('旬空')) && (yingMatch.isKong || yingMatch.states.includes('旬空'));
+  const shiBianKong = shiDiv.bianKong || shiMatch.bianKong;
+  const yingBianKong = yingDiv.bianKong || yingMatch.bianKong;
+  
+  // 1. 检查世应相合(六合)
+  const isShiYingHe = LIUHE[shiYao.branch] === yingYao.branch;
+  // 动静 (三合局成化需要)
+  const shiDong = shiYao.isDong;
+  const yingDong = yingYao.isDong;
+  // 1b. 检查世应+日支/月支三合局 (世应+日支或月支三个地支齐备即成局)
+  function checkSanhe(b1, b2, b3) {
+    for (const sh of SANHE) {
+      const set = [b1, b2, b3].sort().join('');
+      const target = [...sh.branches].sort().join('');
+      if (set === target) return sh;
+    }
+    return null;
+  }
+  // 三合局: 世爻+应爻+日支(预测日或比赛日), 或世爻+应爻+月支
+  // 成化条件: 三个地支齐备 + 至少一爻为动爻 (传统六爻三合局成化条件)
+  let sanheInfo = null;
+  let sanheSource = '';
+  const sanheHasDong = shiDong || yingDong;
+  const candidates = [
+    {zhi: divDay, label: '预测日'},
+    {zhi: matchDay, label: '比赛日'},
+    {zhi: divMonth, label: '预测月建'},
+    {zhi: matchMonth, label: '比赛月建'}
+  ];
+  if (sanheHasDong) {  // 只有世应至少一爻动时三合局才能成化
+    for (const c of candidates) {
+      const result = checkSanhe(shiYao.branch, yingYao.branch, c.zhi);
+      if (result) { sanheInfo = result; sanheSource = c.label; break; }
+    }
+  }
+  const isShiYingSanhe = sanheInfo !== null;
+  // 合的统一标记: 六合或三合都算"相合"
+  const isHe = isShiYingHe || isShiYingSanhe;
+  // 2. 检查世应相冲
+  const isShiYingChong = LIUCHONG[shiYao.branch] === yingYao.branch;
+  // 3. 检查世应五行生克
+  const shiKeYing = WX_KE[sIdx] === yIdx; // 世克应
+  const yingKeShi = WX_KE[yIdx] === sIdx; // 应克世
+  
+  // 月破判断
+  const shiPo = shiDiv.states.includes('月破') || shiMatch.states.includes('月破');
+  const yingPo = yingDiv.states.includes('月破') || yingMatch.states.includes('月破');
+  
+  // 入墓判断
+  const shiMu = shiDiv.states.includes('入墓') || shiMatch.states.includes('入墓');
+  const yingMu = yingDiv.states.includes('入墓') || yingMatch.states.includes('入墓');
+  
+  // 日合判断
+  const shiRiHe = shiDiv.states.includes('日合') || shiMatch.states.includes('日合');
+  const yingRiHe = yingDiv.states.includes('日合') || yingMatch.states.includes('日合');
+  
+  // 判断规则 (基于52占例)
+  // 架构: 1.世应为核心 2.旺衰+生克 3.动爻 4.旬空为修正因子(已在analyzeYao中体现) 5.不夸大旬空
+  let shiWin = false, yingWin = false, draw = false;
+  const shiStrong = shiScore > yingScore;
+  const yingStrong = yingScore > shiScore;
+  
+  // 1. 世应相合(六合或三合): 强者退让,弱者胜 (占例#6/#33/#34/#47 + 法国vs伊拉克三合局验证)
+  // 相合=强者主动退让,弱者不战而胜,月破/入墓不改变此逻辑
+  if (isHe) {
+    const heType = isShiYingHe ? '世应相合' : '三合局(' + sanheInfo.branches.join('') + '合' + sanheInfo.wx + ',' + sanheSource + ')';
+    if (shiStrong) {
+      yingWin = true; reasoning.push(heType + '，强者退让，应方胜');
+    }
+    else if (yingStrong) {
+      shiWin = true; reasoning.push(heType + '，强者退让，世方胜');
+    }
+    else {
+      draw = canDraw; reasoning.push(heType + '且势均力敌' + (draw ? '，和局' : ''));
+    }
+  }
+  // 2. 月破判断
+  else if (shiPo && !yingPo) {
+    if (yingMu && canDraw) { draw = true; reasoning.push('世月破但应入墓不能反制，和局'); }
+    else if (yingMu) { yingWin = true; reasoning.push('世月破无气，应虽入墓但世更衰，应方胜'); }
+    else if (canDraw) { draw = true; reasoning.push('世爻月破无气，和局'); }
+    else { yingWin = true; reasoning.push('世爻月破无气，应方胜'); }
+  }
+  else if (yingPo && !shiPo) {
+    if (shiMu && canDraw) { draw = true; reasoning.push('应月破但世入墓不能反制，和局'); }
+    else if (shiMu) { shiWin = true; reasoning.push('应月破无气，世虽入墓但应更衰，世方胜'); }
+    else if (canDraw) { draw = true; reasoning.push('应爻月破无气，和局'); }
+    else { shiWin = true; reasoning.push('应爻月破无气，世方胜'); }
+  }
+  // 3. 五行生克 + 强弱对比
+  else if (shiKeYing && shiStrong && !shiMu) {
+    shiWin = true; reasoning.push('世克应且世旺，世方胜');
+  }
+  else if (yingKeShi && yingStrong && !yingMu) {
+    yingWin = true; reasoning.push('应克世且应旺，应方胜');
+  }
+  // 弱不克旺
+  else if (shiKeYing && !shiStrong) {
+    if (yingMu) { draw = canDraw; reasoning.push('弱不克旺，旺火入墓不反克弱水' + (draw ? '，和局' : '')); }
+    else if (!yingKeShi && Math.abs(shiScore - yingScore) <= 5 && canDraw) { draw = true; reasoning.push('弱不克旺，旺者不克弱者且力量接近，和局'); }
+    else { yingWin = true; reasoning.push('弱不克旺，应方反胜'); }
+  }
+  else if (yingKeShi && !yingStrong) {
+    if (shiMu) { draw = canDraw; reasoning.push('弱不克旺，旺者入墓不反制' + (draw ? '，和局' : '')); }
+    else if (!shiKeYing && Math.abs(shiScore - yingScore) <= 5 && canDraw) { draw = true; reasoning.push('弱不克旺，旺者不克弱者且力量接近，和局'); }
+    else { shiWin = true; reasoning.push('弱不克旺，世方反胜'); }
+  }
+  // 4. 旺入墓
+  else if (shiMu && shiStrong && !yingMu) {
+    draw = canDraw; reasoning.push('世旺但入墓，不能反制' + (draw ? '，和局' : ''));
+    if (!draw) { yingWin = true; }
+  }
+  else if (yingMu && yingStrong && !shiMu) {
+    draw = canDraw; reasoning.push('应旺但入墓，不能反制' + (draw ? '，和局' : ''));
+    if (!draw) { shiWin = true; }
+  }
+  // 5. 日合不动
+  else if (shiRiHe && !yingRiHe) {
+    if (canDraw) { draw = true; reasoning.push('世爻日合不动，和局'); }
+    else { yingWin = true; reasoning.push('世爻日合不动，应方胜'); }
+  }
+  else if (yingRiHe && !shiRiHe) {
+    if (canDraw) { draw = true; reasoning.push('应爻日合不动，和局'); }
+    else { shiWin = true; reasoning.push('应爻日合不动，世方胜'); }
+  }
+  // 6. 动静 (动爻力量远大于静爻)
+  else if (shiDong && !yingDong && shiScore >= yingScore) {
+    shiWin = true; reasoning.push('世动应静，动胜静，世方胜');
+  }
+  else if (yingDong && !shiDong && yingScore >= shiScore) {
+    yingWin = true; reasoning.push('应动世静，动胜静，应方胜');
+  }
+  // 7. 力量对比 (旬空已通过力量减损体现)
+  else if (Math.abs(shiScore - yingScore) <= 3 && canDraw) {
+    draw = true; reasoning.push('世应力量接近，和局');
+  }
+  else if (shiScore > yingScore) {
+    shiWin = true; reasoning.push('世方力量强于应方，世方胜');
+  }
+  else if (yingScore > shiScore) {
+    yingWin = true; reasoning.push('应方力量强于世方，应方胜');
+  }
+  else {
+    draw = canDraw; reasoning.push('世应相当' + (draw ? '，和局' : ''));
+  }
+  
+  let result;
+  if (draw) result = 'draw';
+  else if (shiWin) result = 'shi';
+  else if (yingWin) result = 'ying';
+  else result = shiScore > yingScore ? 'shi' : (yingScore > shiScore ? 'ying' : 'draw');
+  
+  return {
+    result: result,
+    reasoning: reasoning,
+    analysis: allStates,
+    shiYao: shiYao,
+    yingYao: yingYao,
+    shiScore: shiScore,
+    yingScore: yingScore,
+    isShiYingHe: isShiYingHe,
+    isShiYingSanhe: isShiYingSanhe,
+    sanheInfo: sanheInfo,
+    sanheSource: sanheSource,
+    isShiYingChong: isShiYingChong,
+    shiKeYing: shiKeYing,
+    yingKeShi: yingKeShi
+  };
+}
+
+// ========== 52占例数据 ==========
+
+const EXAMPLES = [
+  {n:1,shi:'美国',ying:'瑞士',gua:'坎为水',bian:'干为天',divM:'午',divD:'戌',matM:'午',matD:'戌',result:'平1:1',correct:true,judge:'弱水不克旺火，旺火入墓不反克弱水，平手'},
+  {n:2,shi:'美国',ying:'哥伦比亚',gua:'水火既济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'美胜2:1',correct:true,judge:'应日克且破，衰至极处，世胜'},
+  {n:3,shi:'美国',ying:'罗马尼亚',gua:'水山蹇',bian:'天风姤',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'罗胜1:0',correct:true,judge:'应旺动，世受伤，应胜'},
+  {n:4,shi:'瑞士',ying:'哥伦比亚',gua:'火水未济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'哥胜2:0',correct:true,judge:'世旺入墓，应稍次日合不入墓，应胜'},
+  {n:5,shi:'瑞士',ying:'罗马尼亚',gua:'风山渐',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'瑞胜3:1',correct:true,judge:'罗马尼亚日合，合则不动，世胜'},
+  {n:6,shi:'哥伦比亚',ying:'罗马尼亚',gua:'泽水困',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'罗胜3:1',correct:true,judge:'世应相合，强者不胜。应遭克，应胜'},
+  {n:7,shi:'巴西',ying:'俄国',gua:'火水未济',bian:'干为天',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'巴胜2:0',correct:true,judge:'世旺应次，世胜'},
+  {n:8,shi:'巴西',ying:'喀麦隆',gua:'风火家人',bian:'干为天',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'巴胜3:0',correct:true,judge:'世旺动，应入墓，世胜'},
+  {n:9,shi:'巴西',ying:'瑞典',gua:'火地晋',bian:'地雷复',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'平1:1',correct:true,judge:'世化墓，应月合，皆不动，平手'},
+  {n:10,shi:'俄国',ying:'喀麦隆',gua:'雷水解',bian:'泽天夬',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'俄胜6:1',correct:true,judge:'世应相当，但应爻月克受伤，世胜'},
+  {n:11,shi:'俄国',ying:'瑞典',gua:'水火既济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'瑞胜3:1',correct:true,judge:'25日日月同冲是为动，动制静，应胜'},
+  {n:12,shi:'喀麦隆',ying:'瑞典',gua:'坎为水',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'平2:2',correct:true,judge:'弱水不克旺火，火虽旺不足以反克，和局'},
+  {n:13,shi:'德国',ying:'玻利维亚',gua:'水火既济',bian:'水山蹇',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'德胜1:0',correct:true,judge:'应月破无气，世胜'},
+  {n:14,shi:'德国',ying:'西班牙',gua:'坎为水',bian:'干为天',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'平1:1',correct:true,judge:'弱水不克旺火，火入墓不能反制，和局'},
+  {n:15,shi:'德国',ying:'韩国',gua:'雷水解',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'德胜3:2',correct:true,judge:'世28日日合，17日日冲，冲则不合，世胜'},
+  {n:16,shi:'玻利维亚',ying:'西班牙',gua:'水山蹇',bian:'坤为地',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'西胜3:1',correct:true,judge:'应旺，日合逢冲则动，应胜'},
+  {n:17,shi:'玻利维亚',ying:'韩国',gua:'雷泽归妹',bian:'地雷复',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'和0:0',correct:true,judge:'全同，和局'},
+  {n:18,shi:'西班牙',ying:'韩国',gua:'水风井',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'和2:2',correct:false,judge:'旺土克水，世强于应，判世胜。实际和局(不解)'},
+  {n:19,shi:'阿根庭',ying:'希腊',gua:'火水未济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'阿胜4:0',correct:true,judge:'皆为火，旺胜次，世胜'},
+  {n:20,shi:'阿根庭',ying:'奈及利亚',gua:'巽为风',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'阿胜2:1',correct:false,judge:'世入墓但日合不墓，应伤不克木，判和局。实际阿胜'},
+  {n:21,shi:'阿根庭',ying:'保加利亚',gua:'坎为水',bian:'',divM:'午',divD:'戌',matM:'午',matD:'未',result:'保胜2:0',correct:true,judge:'应旺入墓但逢冲墓开，应胜'},
+  {n:22,shi:'希腊',ying:'奈及利亚',gua:'坎为水',bian:'',divM:'午',divD:'戌',matM:'午',matD:'未',result:'奈胜3:1',correct:true,judge:'应旺入墓但逢冲墓开，应胜'},
+  {n:23,shi:'奈及利亚',ying:'保加利亚',gua:'雷水解',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'奈胜3:0',correct:true,judge:'世旺动，世胜'},
+  {n:24,shi:'希腊',ying:'保加利亚',gua:'风火家人',bian:'山地剥',divM:'午',divD:'丑',matM:'午',matD:'辰',result:'保胜4:0',correct:true,judge:'世忌局相克，应元局相生日合不墓，应胜'},
+  {n:25,shi:'意大利',ying:'爱尔兰',gua:'震为雷',bian:'坤为地',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'爱胜1:0',correct:true,judge:'世应相同，但应日冲而动，动胜静，应胜'},
+  {n:26,shi:'意大利',ying:'挪威',gua:'风火家人',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'义胜1:0',correct:true,judge:'世旺应入墓，世胜'},
+  {n:27,shi:'意大利',ying:'墨西哥',gua:'离为火',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'和1:1',correct:true,judge:'弱水不克旺火，火入墓不胜，和局'},
+  {n:28,shi:'爱尔兰',ying:'挪威',gua:'水火既济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'和0:0',correct:false,judge:'应破无气，判世胜。实际和局'},
+  {n:29,shi:'爱尔兰',ying:'墨西哥',gua:'水火既济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'墨胜2:1',correct:true,judge:'应月破得日冲为动，动胜静，应胜'},
+  {n:30,shi:'挪威',ying:'墨西哥',gua:'火水未济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'挪胜1:0',correct:true,judge:'皆入墓，旺胜次，世胜'},
+  {n:31,shi:'比利时',ying:'摩洛哥',gua:'水火既济',bian:'天火同人',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'比胜1:0',correct:true,judge:'应衰破至极，世胜'},
+  {n:32,shi:'比利时',ying:'荷兰',gua:'水火既济',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'比胜1:0',correct:true,judge:'应破无气，世胜'},
+  {n:33,shi:'比利时',ying:'沙乌地',gua:'山火贲',bian:'坤为地',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'沙胜1:0',correct:true,judge:'世应相合强者不胜，应胜'},
+  {n:34,shi:'摩洛哥',ying:'荷兰',gua:'泽水困',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'荷胜2:1',correct:true,judge:'世应相合弱者胜，应胜'},
+  {n:35,shi:'摩洛哥',ying:'沙乌地',gua:'水火既济',bian:'坤为地',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'沙胜2:1',correct:true,judge:'应破无气但世无气又动出泄弱，应胜'},
+  {n:36,shi:'荷兰',ying:'沙乌地',gua:'风火家人',bian:'',divM:'午',divD:'戌',matM:'午',matD:'辰',result:'荷胜2:1',correct:true,judge:'世旺应入墓，世胜'},
+  {n:37,shi:'德国',ying:'比利时',gua:'水风井',bian:'',divM:'午',divD:'子',matM:'午',matD:'辰',result:'德胜3:2',correct:true,judge:'旺土克弱水，世胜'},
+  {n:38,shi:'瑞士',ying:'西班牙',gua:'风火家人',bian:'',divM:'午',divD:'子',matM:'午',matD:'申',result:'西胜3:0',correct:true,judge:'世日合应长生日克相消，世日合应胜'},
+  {n:39,shi:'沙乌地',ying:'瑞典',gua:'水天需',bian:'地雷复',divM:'午',divD:'寅',matM:'午',matD:'卯',result:'瑞胜3:1',correct:true,judge:'世仇神克元神，应得双动水局，应胜'},
+  {n:40,shi:'罗马尼亚',ying:'阿根庭',gua:'火水未济',bian:'',divM:'午',divD:'子',matM:'午',matD:'辰',result:'罗胜3:2',correct:true,judge:'世旺且得日冲动，世胜'},
+  {n:41,shi:'荷兰',ying:'爱尔兰',gua:'离为火',bian:'泽火革',divM:'午',divD:'子',matM:'午',matD:'辰',result:'荷胜',correct:true,judge:'应入墓忌神动克无气不克火，世胜(无和局)'},
+  {n:42,shi:'美国',ying:'巴西',gua:'水山蹇',bian:'',divM:'午',divD:'子',matM:'午',matD:'辰',result:'巴胜1:0',correct:true,judge:'应旺相，应胜'},
+  {n:43,shi:'奈及利亚',ying:'意大利',gua:'风山渐',bian:'地雷复',divM:'午',divD:'子',matM:'午',matD:'辰',result:'义胜2:1',correct:true,judge:'应得水局生，世元神受克，应胜'},
+  {n:44,shi:'墨西哥',ying:'保加利亚',gua:'坎为水',bian:'地天泰',divM:'午',divD:'子',matM:'午',matD:'辰',result:'保胜4:2',correct:true,judge:'死水败于旺火，应胜(无和局)'},
+  {n:45,shi:'保加利亚',ying:'德国',gua:'离为火',bian:'',divM:'午',divD:'巳',matM:'午',matD:'未',result:'保胜2:1',correct:true,judge:'死水不克火水绝，世胜(无和局)'},
+  {n:46,shi:'意大利',ying:'西班牙',gua:'水风井',bian:'',divM:'午',divD:'巳',matM:'午',matD:'辰',result:'义胜2:1',correct:true,judge:'强土克弱水，世胜'},
+  {n:47,shi:'罗马尼亚',ying:'瑞典',gua:'泽水困',bian:'水地比',divM:'午',divD:'巳',matM:'午',matD:'辰',result:'瑞胜5:4',correct:true,judge:'应受忌神克杀但世应相合，强者退让弱者胜，应胜'},
+  {n:48,shi:'荷兰',ying:'巴西',gua:'火泽睽',bian:'',divM:'午',divD:'巳',matM:'午',matD:'辰',result:'巴胜3:2',correct:true,judge:'强火克弱金，应胜'},
+  {n:49,shi:'保加利亚',ying:'意大利',gua:'火雷噬嗑',bian:'天火同人',divM:'午',divD:'巳',matM:'午',matD:'辰',result:'义胜2:1',correct:true,judge:'世月合不动，应胜'},
+  {n:50,shi:'瑞典',ying:'巴西',gua:'天水讼',bian:'山地剥',divM:'午',divD:'巳',matM:'午',matD:'辰',result:'巴胜1:0',correct:true,judge:'世月合不动，应胜'},
+  {n:51,shi:'保加利亚',ying:'瑞典',gua:'雷水解',bian:'火水未济',divM:'午',divD:'巳',matM:'午',matD:'未',result:'瑞胜4:0',correct:true,judge:'应日克因长生贪合忘克，元神相生冲世，应胜'},
+  {n:52,shi:'意大利',ying:'巴西',gua:'火泽睽',bian:'',divM:'午',divD:'巳',matM:'午',matD:'辰',result:'巴胜3:2',correct:true,judge:'世受日月之克伤重受应火之克，应胜'}
+];
+
+// ========== UI渲染 ==========
+
+let currentTab = 'cast';
+let castResult = null;
+let matchInfo = {shiTeam:'', yingTeam:'', divMonth:'', divDayGan:'',divDay:'', matchMonth:'', matchDayGan:'',matchDay:'', canDraw:true};
+let castMethod = 'coin';
+let coinProgress = [];
+let manualYaos = ['少阳','少阳','少阳','少阳','少阳','少阳'];
+let editingExampleId = null;  // 当前编辑的用户占例ID
+
+// ========== 用户占例存储 ==========
+function getUserExamples() {
+  try { return JSON.parse(localStorage.getItem('userExamples') || '[]'); } catch(e) { return []; }
+}
+function saveUserExamples(list) {
+  localStorage.setItem('userExamples', JSON.stringify(list));
+}
+function genExampleId() {
+  return 'u' + Date.now() + Math.floor(Math.random()*1000);
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (currentTab === 'cast') app.innerHTML = renderCast();
+  else if (currentTab === 'analyze') app.innerHTML = renderAnalyze();
+  else if (currentTab === 'examples') app.innerHTML = renderExamples();
+  else if (currentTab === 'theory') app.innerHTML = renderTheory();
+  bindEvents();
+}
+
+function renderCast() {
+  let html = '<h1>☲ 六爻足球预测系统</h1>';
+  
+  // 比赛信息
+  html += '<div class="card"><h2>比赛信息</h2>';
+  html += '<div class="row"><div><label>世方（主队）</label><input id="shiTeam" placeholder="如：巴西" value="'+matchInfo.shiTeam+'"></div>';
+  html += '<div><label>应方（客队）</label><input id="yingTeam" placeholder="如：德国" value="'+matchInfo.yingTeam+'"></div></div>';
+  
+  html += '<div class="row"><div><label>测算月支</label><select id="divMonth">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(matchInfo.divMonth===z?'selected':'')+'>'+z+'('+ZHI_WX[z]+')</option>');
+  html += '</select></div>';
+  html += '<div><label>测算日干</label><select id="divDayGan"><option value="">不填</option>';
+  TIANGAN.forEach(g => html += '<option value="'+g+'" '+(matchInfo.divDayGan===g?'selected':'')+'>'+g+'</option>');
+  html += '</select></div>';
+  html += '<div><label>测算日支</label><select id="divDay">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(matchInfo.divDay===z?'selected':'')+'>'+z+'('+ZHI_WX[z]+')</option>');
+  html += '</select></div></div>';
+  
+  html += '<div class="row"><div><label>比赛月支</label><select id="matchMonth">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(matchInfo.matchMonth===z?'selected':'')+'>'+z+'('+ZHI_WX[z]+')</option>');
+  html += '</select></div>';
+  html += '<div><label>比赛日干</label><select id="matchDayGan"><option value="">不填</option>';
+  TIANGAN.forEach(g => html += '<option value="'+g+'" '+(matchInfo.matchDayGan===g?'selected':'')+'>'+g+'</option>');
+  html += '</select></div>';
+  html += '<div><label>比赛日支</label><select id="matchDay">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(matchInfo.matchDay===z?'selected':'')+'>'+z+'('+ZHI_WX[z]+')</option>');
+  html += '</select></div></div>';
+  
+  html += '<label><input type="checkbox" id="canDraw" '+(matchInfo.canDraw?'checked':'')+'> 允许和局（预赛可选）</label>';
+  html += '</div>';
+  
+  // 起卦方式
+  html += '<div class="card"><h2>起卦</h2>';
+  html += '<div class="row" style="margin-bottom:10px">';
+  html += '<div class="btn btn-sm '+(castMethod==='coin'?'':'btn-secondary')+'" id="methodCoin">金钱卦</div>';
+  html += '<div class="btn btn-sm '+(castMethod==='manual'?'':'btn-secondary')+'" id="methodManual">手动输入</div>';
+  html += '<div class="btn btn-sm '+(castMethod==='random'?'':'btn-secondary')+'" id="methodRandom">随机</div>';
+  html += '</div>';
+  
+  if (castMethod === 'coin') {
+    html += renderCoinCast();
+  } else if (castMethod === 'manual') {
+    html += renderManualCast();
+  } else {
+    html += '<div class="coin-area"><p class="note">点击下方按钮随机起卦</p>';
+    html += '<div class="btn btn-secondary" id="randomCast" style="max-width:200px;margin:10px auto">🎲 随机起卦</div></div>';
+  }
+  html += '</div>';
+  
+  if (castResult) {
+    html += renderHexagram(castResult);
+    html += '<div class="btn" id="goAnalyze">查看分析 →</div>';
+  }
+  
+  return html;
+}
+
+function renderCoinCast() {
+  let html = '<div class="coin-area">';
+  html += '<div class="yao-progress">';
+  for (let i = 0; i < 6; i++) {
+    const done = coinProgress.length > i;
+    html += '<div class="yao-progress-item '+(done?'done':'')+(coinProgress.length===i?' active':'')+'">'+(i+1)+'</div>';
+  }
+  html += '</div>';
+  
+  if (coinProgress.length < 6) {
+    html += '<p class="toss-result">第'+(coinProgress.length+1)+'爻 · 点击抛掷</p>';
+    html += '<div id="coins" style="margin:15px">';
+    html += '<div class="coin coin-yin">?</div>';
+    html += '<div class="coin coin-yin">?</div>';
+    html += '<div class="coin coin-yin">?</div>';
+    html += '</div>';
+    html += '<div class="btn" id="tossCoin" style="max-width:200px;margin:10px auto">抛掷铜钱</div>';
+  } else {
+    html += '<p class="toss-result">六爻已定 ✓</p>';
+    html += '<div class="btn btn-secondary" id="resetCoin" style="max-width:120px;margin:10px auto">重新起卦</div>';
+  }
+  html += '</div>';
+  
+  // 显示已得爻
+  if (coinProgress.length > 0) {
+    html += '<div class="card2">';
+    html += '<h3>已得爻象（由下至上）</h3>';
+    coinProgress.forEach((t, i) => {
+      html += '<div class="yao-row"><div class="yao-num">'+(i+1)+'</div>';
+      html += '<div class="yao-symbol">'+renderYaoSymbol(t)+'</div>';
+      html += '<div class="yao-info">'+t+'</div></div>';
+    });
+    html += '</div>';
+  }
+  
+  return html;
+}
+
+function renderManualCast() {
+  let html = '<div class="card2"><p class="note">由下至上依次选择六爻（初爻在下）</p>';
+  const types = ['少阳','少阴','老阳','老阴'];
+  const desc = {'少阳':'阳(静)','少阴':'阴(静)','老阳':'阳(动)','老阴':'阴(动)'};
+  // 从上爻(第6爻)到初爻(第1爻)显示，初爻在下
+  for (let i = 5; i >= 0; i--) {
+    const yaoName = ['初爻','二爻','三爻','四爻','五爻','上爻'][i];
+    html += '<div class="manual-yao"><label>'+yaoName+'</label>';
+    html += '<select id="manualYao'+i+'">';
+    types.forEach(t => {
+      html += '<option value="'+t+'" '+(manualYaos[i]===t?'selected':'')+'>'+t+' ('+desc[t]+')</option>';
+    });
+    html += '</select></div>';
+  }
+  html += '<div class="btn" id="manualCast">起卦</div>';
+  html += '</div>';
+  return html;
+}
+
+function renderYaoSymbol(type) {
+  if (type === '少阳' || type === '老阳') {
+    if (type === '老阳') return '<span style="color:var(--red)">━━━○</span>';
+    return '<span class="yang"></span>';
+  } else {
+    if (type === '老阴') return '<span style="color:var(--blue)">─ ─×</span>';
+    return '<span class="yin"></span><span class="yin"></span>';
+  }
+}
+
+function renderHexagram(hex) {
+  let html = '<div class="card"><h2>卦象</h2>';
+  html += '<div style="text-align:center;margin:8px 0">';
+  html += '<div style="font-size:16px;color:var(--gold)">'+hex.benName+'</div>';
+  if (hex.bianName && hex.bianName !== hex.benName) {
+    html += '<div style="font-size:12px;color:var(--text2)">变：'+hex.bianName+'</div>';
+  }
+  html += '<div style="font-size:11px;color:var(--text2)">'+hex.palace+'宫 · '+hex.palaceWX+'</div>';
+  html += '</div>';
+  
+  html += '<div class="hexagram-display">';
+  // 从上到下显示 (爻6→爻1)
+  for (let i = 5; i >= 0; i--) {
+    const yao = hex.yaoData[i];
+    html += '<div class="yao-row">';
+    html += '<div class="yao-num">'+yao.pos+'</div>';
+    html += '<div class="yao-symbol">'+renderYaoSymbol(yao.type)+'</div>';
+    html += '<div class="yao-liuqin">'+yao.liuqin+'</div>';
+    html += '<div class="yao-dizhi">'+yao.branch+yao.wx+'</div>';
+    html += '<div class="yao-shiying">';
+    if (yao.isShi) html += '<span class="shi-ying-tag shi-tag">世</span>';
+    if (yao.isYing) html += '<span class="shi-ying-tag ying-tag">应</span>';
+    html += '</div>';
+    html += '<div class="yao-dong">'+(yao.isDong?'<span class="dong-tag">动</span>':'')+'</div>';
+    html += '<div class="yao-bian">'+(yao.bianBranch?yao.bianBranch+yao.bianWX:'')+'</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+  html += '</div>';
+  return html;
+}
+
+function renderAnalyze() {
+  if (!castResult) {
+    return '<h1>分析</h1><div class="card"><p class="note">请先在起卦页面起卦</p></div>';
+  }
+  
+  const hex = castResult;
+  const m = matchInfo;
+  
+  if (!m.divMonth || !m.divDay || !m.matchMonth || !m.matchDay) {
+    return '<h1>分析</h1><div class="card"><p class="warn">请先设置测算日和比赛日</p></div>';
+  }
+  
+  const judge = judgeFootball(hex, m.divMonth, m.divDay, m.matchMonth, m.matchDay, m.canDraw, m.divDayGan, m.matchDayGan);
+  
+  let html = '<h1>比赛分析</h1>';
+  
+  // 结果
+  html += '<div class="judgment">';
+  let resultText = '', resultClass = '';
+  if (judge.result === 'shi') {
+    resultText = (m.shiTeam||'世方')+' 胜';
+    resultClass = 'judgment-win';
+  } else if (judge.result === 'ying') {
+    resultText = (m.yingTeam||'应方')+' 胜';
+    resultClass = 'judgment-lose';
+  } else {
+    resultText = '平局';
+    resultClass = 'judgment-draw';
+  }
+  html += '<div class="judgment-result '+resultClass+'">'+resultText+'</div>';
+  
+  // 判断理由
+  html += '<div style="font-size:12px;color:var(--text2);margin:4px 0">';
+  judge.reasoning.forEach(r => html += '<div>• '+r+'</div>');
+  html += '</div>';
+  
+  // 世应对比
+  html += '<div class="comparison">';
+  html += '<div><h4>世：'+(m.shiTeam||'世方')+'</h4>';
+  html += '<div class="team">'+judge.shiYao.liuqin+' '+judge.shiYao.branch+judge.shiYao.wx+(judge.shiYao.isDong?' 动':'')+'</div>';
+  html += '<div class="stats">';
+  html += '<div class="stat-line"><span class="stat-label">测算日</span><span class="stat-value">'+formatStates(judge.analysis.shi.div)+'</span></div>';
+  html += '<div class="stat-line"><span class="stat-label">比赛日</span><span class="stat-value">'+formatStates(judge.analysis.shi.match)+'</span></div>';
+  html += '<div class="stat-line"><span class="stat-label">综合力量</span><span class="stat-value">'+judge.shiScore+'</span></div>';
+  html += '</div></div>';
+  
+  html += '<div><h4>应：'+(m.yingTeam||'应方')+'</h4>';
+  html += '<div class="team">'+judge.yingYao.liuqin+' '+judge.yingYao.branch+judge.yingYao.wx+(judge.yingYao.isDong?' 动':'')+'</div>';
+  html += '<div class="stats">';
+  html += '<div class="stat-line"><span class="stat-label">测算日</span><span class="stat-value">'+formatStates(judge.analysis.ying.div)+'</span></div>';
+  html += '<div class="stat-line"><span class="stat-label">比赛日</span><span class="stat-value">'+formatStates(judge.analysis.ying.match)+'</span></div>';
+  html += '<div class="stat-line"><span class="stat-label">综合力量</span><span class="stat-value">'+judge.yingScore+'</span></div>';
+  html += '</div></div>';
+  html += '</div>';
+  
+  // 关系
+  html += '<div class="card2"><h3>世应关系</h3>';
+  html += '<div class="stat-line"><span class="stat-label">五行</span><span class="stat-value">'+judge.shiYao.wx+' vs '+judge.yingYao.wx+'</span></div>';
+  if (judge.shiKeYing) html += '<div class="stat-line"><span class="stat-label">生克</span><span class="stat-value" style="color:var(--green)">世克应</span></div>';
+  else if (judge.yingKeShi) html += '<div class="stat-line"><span class="stat-label">生克</span><span class="stat-value" style="color:var(--red)">应克世</span></div>';
+  if (judge.isShiYingHe) html += '<div class="stat-line"><span class="stat-label">六合</span><span class="stat-value" style="color:var(--purple)">世应相合(强者退让)</span></div>';
+  if (judge.isShiYingSanhe) html += '<div class="stat-line"><span class="stat-label">三合局</span><span class="stat-value" style="color:var(--purple)">' + judge.sanheInfo.branches.join('') + '合' + judge.sanheInfo.wx + '(' + judge.sanheSource + ')</span></div>';
+  if (judge.isShiYingChong) html += '<div class="stat-line"><span class="stat-label">六冲</span><span class="stat-value" style="color:var(--red)">世应相冲</span></div>';
+  html += '</div>';
+  
+  html += '</div>';
+  
+  // 完整卦象
+  html += renderHexagram(hex);
+  
+  // 月日信息
+  html += '<div class="card" style="margin-top:10px;font-size:12px;color:var(--text2);line-height:1.8">';
+  html += '<div>预测日：'+m.divMonth+'月 '+(m.divDayGan||'?')+m.divDay+'日</div>';
+  html += '<div>比赛日：'+m.matchMonth+'月 '+(m.matchDayGan||'?')+m.matchDay+'日</div>';
+  html += '</div>';
+  
+  // 保存占例区
+  html += '<div class="save-section">';
+  html += '<div style="color:var(--gold);font-size:13px;margin-bottom:6px">💾 保存到我的占例</div>';
+  html += '<input id="saveResult" placeholder="比赛结果，如：法胜3:0 或 平1:1" style="margin-bottom:6px">';
+  html += '<input id="saveJudge" placeholder="备注/判断依据（可选）" style="margin-bottom:6px">';
+  html += '<div style="display:flex;gap:8px">';
+  html += '<div class="btn" id="saveExampleBtn" style="flex:1">保存占例</div>';
+  html += '</div>';
+  html += '</div>';
+  
+  return html;
+}
+
+function formatStates(analysis) {
+  let s = analysis.wangxiang;
+  if (analysis.states.length > 0) s += '，' + analysis.states.join('、');
+  return s;
+}
+
+function renderExamples() {
+  let html = '<h1>⚽ 占例库</h1>';
+  
+  // 用户占例区
+  const userExs = getUserExamples();
+  html += '<div class="section-title">📝 我的占例（'+userExs.length+'）</div>';
+  if (userExs.length === 0) {
+    html += '<div class="card" style="text-align:center;color:var(--text2);font-size:12px">暂无保存的占例，在分析页可保存占例</div>';
+  } else {
+    // 如果正在编辑某个占例，显示编辑面板
+    if (editingExampleId) {
+      const ex = userExs.find(e => e.id === editingExampleId);
+      if (ex) html += renderEditPanel(ex);
+    }
+    userExs.forEach(ex => {
+      html += '<div class="example-item" data-exid="'+ex.id+'">';
+      html += '<div class="example-actions">';
+      html += '<span class="mini-btn" data-edit="'+ex.id+'">编辑</span>';
+      html += '<span class="mini-btn danger" data-del="'+ex.id+'">删</span>';
+      html += '</div>';
+      html += '<div class="example-header">';
+      html += '<span class="example-num">'+(ex.savedAt?new Date(ex.savedAt).toLocaleDateString():'')+'</span>';
+      html += ex.correct ? '<span class="example-correct">✓ 测中</span>' : '<span class="example-wrong">✗ 未中</span>';
+      html += '</div>';
+      html += '<div class="example-teams">世：'+ex.shi+' vs 应：'+ex.ying+'</div>';
+      html += '<div class="example-result">'+ex.gua+(ex.bian?' → '+ex.bian:'')+' | '+ex.result+'</div>';
+      if (ex.judge) html += '<div class="example-result" style="color:var(--gold);font-size:11px;margin-top:2px">'+ex.judge+'</div>';
+      html += '</div>';
+    });
+  }
+  
+  // 内置52占例
+  html += '<div class="section-title">📚 1994世界杯52占例</div>';
+  html += '<div class="card" style="text-align:center;font-size:12px;color:var(--text2)">';
+  html += '共52卦，测中49卦，正确率95%</div>';
+  
+  EXAMPLES.forEach(ex => {
+    html += '<div class="example-item" data-ex="'+ex.n+'">';
+    html += '<div class="example-header">';
+    html += '<span class="example-num">#'+ex.n+'</span>';
+    html += ex.correct ? '<span class="example-correct">✓ 测中</span>' : '<span class="example-wrong">✗ 未中</span>';
+    html += '</div>';
+    html += '<div class="example-teams">世：'+ex.shi+' vs 应：'+ex.ying+'</div>';
+    html += '<div class="example-result">'+ex.gua+(ex.bian?' → '+ex.bian:'')+' | '+ex.result+'</div>';
+    html += '<div class="example-result" style="color:var(--gold);font-size:11px;margin-top:2px">'+ex.judge+'</div>';
+    html += '</div>';
+  });
+  
+  return html;
+}
+
+function renderEditPanel(ex) {
+  let html = '<div class="edit-section" data-editpanel="'+ex.id+'">';
+  html += '<div style="color:var(--gold);font-size:13px;margin-bottom:8px">✏️ 编辑占例</div>';
+  html += '<div class="row" style="display:flex;gap:8px"><div style="flex:1"><label>世方</label><input id="editShi" value="'+ex.shi+'"></div><div style="flex:1"><label>应方</label><input id="editYing" value="'+ex.ying+'"></div></div>';
+  html += '<label>比赛结果</label><input id="editResult" value="'+ex.result+'">';
+  html += '<label>判断备注</label><input id="editJudge" value="'+(ex.judge||'')+'">';
+  html += '<div class="row" style="display:flex;gap:8px"><div style="flex:1"><label>预测月支</label><select id="editDivM">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(ex.divM===z?'selected':'')+'>'+z+'</option>');
+  html += '</select></div><div style="flex:1"><label>预测日干</label><select id="editDivG"><option value="">不填</option>';
+  TIANGAN.forEach(g => html += '<option value="'+g+'" '+(ex.divG===g?'selected':'')+'>'+g+'</option>');
+  html += '</select></div><div style="flex:1"><label>预测日支</label><select id="editDivD">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(ex.divD===z?'selected':'')+'>'+z+'</option>');
+  html += '</select></div></div>';
+  html += '<div class="row" style="display:flex;gap:8px"><div style="flex:1"><label>比赛月支</label><select id="editMatM">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(ex.matM===z?'selected':'')+'>'+z+'</option>');
+  html += '</select></div><div style="flex:1"><label>比赛日干</label><select id="editMatG"><option value="">不填</option>';
+  TIANGAN.forEach(g => html += '<option value="'+g+'" '+(ex.matG===g?'selected':'')+'>'+g+'</option>');
+  html += '</select></div><div style="flex:1"><label>比赛日支</label><select id="editMatD">';
+  DIZHI.forEach(z => html += '<option value="'+z+'" '+(ex.matD===z?'selected':'')+'>'+z+'</option>');
+  html += '</select></div></div>';
+  html += '<div style="display:flex;gap:8px;margin-top:10px">';
+  html += '<div class="btn" id="saveEditBtn" style="flex:1">保存修改</div>';
+  html += '<div class="btn btn-secondary" id="cancelEditBtn" style="flex:1">取消</div>';
+  html += '</div>';
+  html += '</div>';
+  return html;
+}
+
+function renderTheory() {
+  let html = '<h1>📖 六爻预测原理</h1>';
+  
+  html += '<div class="card"><h2>体系概述</h2>';
+  html += '<p class="note">本系统基于朱邦复先生《易理探微》六爻占卜体系，使用1994年世界杯52场占例（测中49场）的判断规则构建。</p>';
+  html += '<p class="note">作者于94年世界杯期间，全部52卦测中49卦，正确率95%。此为练习判卦之最佳良机——仅由五行衰旺等因素即可确定胜败，绝对客观。</p>';
+  html += '</div>';
+  
+  html += '<div class="card"><h2>起卦方法</h2>';
+  html += '<h3>金钱卦</h3>';
+  html += '<p class="note">三枚铜钱决定一爻：</p>';
+  html += '<p class="note">• 一阳 = 少阳（阳静）<br>• 二阳 = 少阴（阴静）<br>• 三阳 = 老阳（阳动，变阴）<br>• 无阳 = 老阴（阴动，变阳）</p>';
+  html += '<p class="note">六爻由下至上排成重卦。老阳老阴为动爻，产生变卦。</p>';
+  html += '</div>';
+  
+  html += '<div class="card"><h2>核心概念</h2>';
+  html += '<h3>世应</h3>';
+  html += '<p class="note">世爻＝我方（主队），应爻＝对方（客队）。世应位置由卦在八宫中的位置决定。</p>';
+  
+  html += '<h3>六亲</h3>';
+  html += '<p class="note">生我者父母，我生者子孙，我克者妻财，克我者官鬼，比和者兄弟。六亲由卦宫五行决定。</p>';
+  
+  html += '<h3>旺相休囚</h3>';
+  html += '<p class="note">• 旺：同月令五行（最强）<br>• 相：月令生此爻（次强）<br>• 休：此爻生月令（泄气）<br>• 囚：此爻克月令<br>• 死：月令克此爻（最弱）</p>';
+  
+  html += '<h3>日令关系</h3>';
+  html += '<p class="note">• 日令：爻支与日支同（最强）<br>• 日生：日支生爻支（增力）<br>• 日克：日支克爻支（减力）<br>• 日合：日支合爻支（合住不动）<br>• 日冲：日支冲爻支（暗动/冲动）<br>• 月破：月支冲爻支（极弱）</p>';
+  
+  html += '<h3>长生帝旺墓绝</h3>';
+  html += '<p class="note">五行在十二地支中的生命周期：<br>• 长生：出生（增力）<br>• 帝旺：最强（增力）<br>• 墓：入墓（不能动弹）<br>• 绝：绝望（极弱）</p>';
+  html += '<table style="width:100%;font-size:11px;text-align:center;margin:8px 0">';
+  html += '<tr style="color:var(--gold)"><td>五行</td><td>长生</td><td>帝旺</td><td>墓</td><td>绝</td></tr>';
+  ['火','水','木','金','土'].forEach(wx => {
+    const cs = CHANGSHENG[wx];
+    html += '<tr><td>'+wx+'</td><td>'+cs.长生+'</td><td>'+cs.帝旺+'</td><td>'+cs.墓+'</td><td>'+cs.绝+'</td></tr>';
+  });
+  html += '</table>';
+  html += '</div>';
+  
+  html += '<div class="card"><h2>足球判断规则</h2>';
+  html += '<p class="note">基于52占例归纳的关键规则：</p>';
+  html += '<div class="card2">';
+  html += '<p style="color:var(--gold)">1. 双时综合判断</p>';
+  html += '<p class="note">测算日和比赛日各有世应衰旺，须综合两日判断。仅看一日会有误差。</p>';
+  
+  html += '<p style="color:var(--gold)">2. 弱不克旺</p>';
+  html += '<p class="note">弱水不克旺火——即使五行相克，若克者太弱被克者太旺，则不能克。如火又入墓，不能反制，则为和局。</p>';
+  
+  html += '<p style="color:var(--gold)">3. 旺入墓</p>';
+  html += '<p class="note">爻旺但入墓则不能动弹。若对方也弱不能反制，则为和局。逢冲则墓开，可恢复行动。</p>';
+  
+  html += '<p style="color:var(--gold)">4. 世应相合(六合或三合局)</p>';
+  html += '<p class="note">双方对敌，合则不利。相合意为强者退让、弱者胜。<br>六合：世应地支直接六合（子丑、寅亥、卯戌、辰酉、巳申、午未）。<br>三合局：世应+日支/月支组成三合（亥卯未、寅午戌、巳酉丑、申子辰），需至少一爻为动爻方成化。</p>';
+  
+  html += '<p style="color:var(--gold)">5. 动胜静</p>';
+  html += '<p class="note">动爻有主动性，静爻被动。当世应条件相当时，动者胜静者。日冲暗动亦同。</p>';
+  
+  html += '<p style="color:var(--gold)">6. 月破无气</p>';
+  html += '<p class="note">月破之爻极度衰弱，通常判败。但若动爻则不作破论，或得日冲填实亦可用。</p>';
+  
+  html += '<p style="color:var(--gold)">7. 和局判断</p>';
+  html += '<p class="note">预赛有和局可能：凡世应无必胜之兆者，即可能言和。淘汰赛无和局，必须分出胜负。</p>';
+  
+  html += '<p style="color:var(--gold)">8. 机运比例</p>';
+  html += '<p class="note">足球赛中机运约占两成半。实力差距越大，爆冷门概率越低。</p>';
+  html += '</div>';
+  html += '</div>';
+  
+  html += '<div class="card"><h2>判断流程</h2>';
+  html += '<div class="card2">';
+  html += '<p class="note">1. 确定世应：世＝主队，应＝客队</p>';
+  html += '<p class="note">2. 查测算日世应衰旺（月建+日令）</p>';
+  html += '<p class="note">3. 查比赛日世应衰旺（月建+日令）</p>';
+  html += '<p class="note">4. 综合两日力量对比</p>';
+  html += '<p class="note">5. 检查特殊关系：世应合/冲、五行生克、入墓、月破等</p>';
+  html += '<p class="note">6. 检查动爻：动出之爻的回克/回生、进神/退神</p>';
+  html += '<p class="note">7. 综合判断胜负或和局</p>';
+  html += '</div>';
+  html += '</div>';
+  
+  html += '<div class="card"><h2>五行生克</h2>';
+  html += '<p class="note">生：金→水→木→火→土→金（生者增力）<br>克：金→木→土→水→火→金（克者减力）</p>';
+  html += '<p class="note">弱者不能克强者。日生月克则爻力相消为零。</p>';
+  html += '</div>';
+  
+  html += '<div class="card"><h2>六合六冲三合</h2>';
+  html += '<p class="note">六合：子丑合、寅亥合、卯戌合、辰酉合、巳申合、午未合<br>六冲：子午冲、丑未冲、寅申冲、卯酉冲、辰戌冲、巳亥冲<br>三合局：亥卯未合木、寅午戌合火、巳酉丑合金、申子辰合水（需至少一爻动方成化）</p>';
+  html += '<p class="note">合＝合住不动，冲＝冲动散开。合住凶者吉，合住吉者凶。冲有如击球，有力者冲之更旺，无力者一冲即散。</p>';
+  html += '</div>';
+  
+  return html;
+}
+
+function bindEvents() {
+  // Tab切换
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => {
+      currentTab = t.dataset.tab;
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      render();
+    };
+  });
+  
+  // 起卦方式切换
+  const mc = document.getElementById('methodCoin');
+  const mm = document.getElementById('methodManual');
+  const mr = document.getElementById('methodRandom');
+  if (mc) mc.onclick = () => { castMethod='coin'; render(); };
+  if (mm) mm.onclick = () => { castMethod='manual'; render(); };
+  if (mr) mr.onclick = () => { castMethod='random'; render(); };
+  
+  // 比赛信息保存
+  const inputs = ['shiTeam','yingTeam','divMonth','divDayGan','divDay','matchMonth','matchDayGan','matchDay'];
+  inputs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.oninput = () => { 
+        matchInfo[id] = el.value;
+        if (el.tagName === 'SELECT') render();
+      };
+    }
+  });
+  const cd = document.getElementById('canDraw');
+  if (cd) cd.onchange = () => { matchInfo.canDraw = cd.checked; };
+  
+  // 金钱卦
+  const toss = document.getElementById('tossCoin');
+  if (toss) toss.onclick = tossCoins;
+  const reset = document.getElementById('resetCoin');
+  if (reset) reset.onclick = () => { coinProgress = []; castResult = null; render(); };
+  
+  // 手动起卦
+  const manualBtn = document.getElementById('manualCast');
+  if (manualBtn) manualBtn.onclick = () => {
+    for (let i = 0; i < 6; i++) {
+      const sel = document.getElementById('manualYao'+i);
+      if (sel) manualYaos[i] = sel.value;
+    }
+    castResult = castHexagram(manualYaos);
+    coinProgress = [...manualYaos];
+    render();
+  };
+  
+  // 随机起卦
+  const randomBtn = document.getElementById('randomCast');
+  if (randomBtn) randomBtn.onclick = () => {
+    const types = ['少阳','少阴','老阳','老阴'];
+    const yaos = [];
+    for (let i = 0; i < 6; i++) {
+      yaos.push(types[Math.floor(Math.random() * 4)]);
+    }
+    castResult = castHexagram(yaos);
+    coinProgress = [...yaos];
+    render();
+  };
+  
+  // 跳转分析
+  const goAna = document.getElementById('goAnalyze');
+  if (goAna) goAna.onclick = () => {
+    currentTab = 'analyze';
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelector('.tab[data-tab="analyze"]').classList.add('active');
+    render();
+  };
+  
+  // 保存占例按钮
+  const saveBtn = document.getElementById('saveExampleBtn');
+  if (saveBtn) saveBtn.onclick = () => {
+    const result = document.getElementById('saveResult').value.trim();
+    if (!result) { alert('请填写比赛结果'); return; }
+    if (!castResult || !matchInfo.shiTeam || !matchInfo.yingTeam) { alert('请先填写队名并起卦'); return; }
+    const judgeInput = document.getElementById('saveJudge').value.trim();
+    // 判断预测是否正确
+    const m = matchInfo;
+    const judge = judgeFootball(castResult, m.divMonth, m.divDay, m.matchMonth, m.matchDay, m.canDraw, m.divDayGan, m.matchDayGan);
+    let pred;
+    if (judge.result === 'shi') pred = m.shiTeam;
+    else if (judge.result === 'ying') pred = m.yingTeam;
+    else pred = '平';
+    let actual;
+    if (result.includes('平') || result.includes('和')) actual = '平';
+    else if (result.startsWith(m.shiTeam.substring(0,1))) actual = m.shiTeam;
+    else actual = m.yingTeam;
+    const correct = (pred === actual);
+    
+    // 获取爻型用于保存
+    const yaos = coinProgress.length === 6 ? coinProgress : manualYaos;
+    
+    const ex = {
+      id: genExampleId(),
+      shi: m.shiTeam, ying: m.yingTeam,
+      gua: castResult.benName, bian: castResult.bianName || '',
+      divM: m.divMonth, divG: m.divDayGan||'', divD: m.divDay,
+      matM: m.matchMonth, matG: m.matchDayGan||'', matD: m.matchDay,
+      yaos: yaos,
+      result: result,
+      correct: correct,
+      judge: judgeInput || judge.reasoning.join('；'),
+      pred: pred,
+      savedAt: Date.now()
+    };
+    const list = getUserExamples();
+    list.unshift(ex);
+    saveUserExamples(list);
+    alert('已保存到我的占例（'+(correct?'测中':'未中')+'）');
+    document.getElementById('saveResult').value = '';
+    document.getElementById('saveJudge').value = '';
+  };
+  
+  // 用户占例：编辑/删除按钮
+  document.querySelectorAll('[data-edit]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      editingExampleId = el.dataset.edit;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-del]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      if (confirm('删除此占例？')) {
+        const id = el.dataset.del;
+        const list = getUserExamples().filter(x => x.id !== id);
+        saveUserExamples(list);
+        if (editingExampleId === id) editingExampleId = null;
+        render();
+      }
+    };
+  });
+  
+  // 编辑面板：保存/取消
+  const saveEditBtn = document.getElementById('saveEditBtn');
+  if (saveEditBtn) saveEditBtn.onclick = () => {
+    const list = getUserExamples();
+    const ex = list.find(x => x.id === editingExampleId);
+    if (!ex) return;
+    ex.shi = document.getElementById('editShi').value.trim() || ex.shi;
+    ex.ying = document.getElementById('editYing').value.trim() || ex.ying;
+    ex.result = document.getElementById('editResult').value.trim() || ex.result;
+    ex.judge = document.getElementById('editJudge').value.trim();
+    ex.divM = document.getElementById('editDivM').value;
+    ex.divG = document.getElementById('editDivG').value;
+    ex.divD = document.getElementById('editDivD').value;
+    ex.matM = document.getElementById('editMatM').value;
+    ex.matG = document.getElementById('editMatG').value;
+    ex.matD = document.getElementById('editMatD').value;
+    // 重新计算correct
+    if (castResult) {
+      // 不在这里重排卦象，只更新文字字段
+    }
+    saveUserExamples(list);
+    editingExampleId = null;
+    render();
+  };
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  if (cancelEditBtn) cancelEditBtn.onclick = () => { editingExampleId = null; render(); };
+  
+  // 占例点击(内置+用户) - 加载到起卦页
+  document.querySelectorAll('.example-item').forEach(el => {
+    el.onclick = (e) => {
+      // 不响应编辑/删除按钮的点击
+      if (e.target.closest('.example-actions') || e.target.closest('.edit-section')) return;
+      
+      // 用户占例
+      const exid = el.dataset.exid;
+      if (exid) {
+        const ex = getUserExamples().find(x => x.id === exid);
+        if (!ex) return;
+        loadExampleToMatchInfo({
+          shi: ex.shi, ying: ex.ying,
+          divM: ex.divM, divG: ex.divG||'', divD: ex.divD,
+          matM: ex.matM, matG: ex.matG||'', matD: ex.matD,
+          yaos: ex.yaos, canDraw: ex.result.includes('平')||ex.result.includes('和')
+        });
+        return;
+      }
+      // 内置占例
+      const n = parseInt(el.dataset.ex);
+      if (n) {
+        const ex = EXAMPLES.find(e => e.n === n);
+        if (!ex) return;
+        loadExampleToMatchInfo({
+          shi: ex.shi, ying: ex.ying,
+          divM: ex.divM, divG: ex.divG||'', divD: ex.divD,
+          matM: ex.matM, matG: ex.matG||'', matD: ex.matD,
+          canDraw: ex.result.includes('平')||ex.result.includes('和')
+        });
+      }
+    };
+  });
+}
+
+function loadExampleToMatchInfo(ex) {
+  matchInfo.shiTeam = ex.shi;
+  matchInfo.yingTeam = ex.ying;
+  matchInfo.divMonth = ex.divM;
+  matchInfo.divDayGan = ex.divG || '';
+  matchInfo.divDay = ex.divD;
+  matchInfo.matchMonth = ex.matM;
+  matchInfo.matchDayGan = ex.matG || '';
+  matchInfo.matchDay = ex.matD;
+  matchInfo.canDraw = ex.canDraw;
+  // 如果有爻型数据，直接排卦
+  if (ex.yaos && ex.yaos.length === 6) {
+    castResult = castHexagram(ex.yaos);
+    coinProgress = [...ex.yaos];
+  }
+  currentTab = 'cast';
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelector('.tab[data-tab="cast"]').classList.add('active');
+  render();
+}
+
+function tossCoins() {
+  const coins = document.querySelectorAll('#coins .coin');
+  coins.forEach(c => c.classList.add('coin-tossing'));
+  
+  setTimeout(() => {
+    // 模拟抛掷: 每枚铜钱正反
+    let yangCount = 0;
+    const results = [];
+    for (let i = 0; i < 3; i++) {
+      const isYang = Math.random() < 0.5;
+      results.push(isYang);
+      if (isYang) yangCount++;
+    }
+    
+    // 更新显示
+    coins.forEach((c, i) => {
+      c.classList.remove('coin-tossing');
+      if (results[i]) {
+        c.className = 'coin coin-yang';
+        c.textContent = '正';
+      } else {
+        c.className = 'coin coin-yin';
+        c.textContent = '反';
+      }
+    });
+    
+    // 判断爻型
+    let yaoType;
+    if (yangCount === 3) yaoType = '老阳';
+    else if (yangCount === 2) yaoType = '少阴';
+    else if (yangCount === 1) yaoType = '少阳';
+    else yaoType = '老阴';
+    
+    coinProgress.push(yaoType);
+    
+    setTimeout(() => {
+      if (coinProgress.length === 6) {
+        castResult = castHexagram(coinProgress);
+      }
+      render();
+    }, 500);
+  }, 600);
+}
+
+// 初始化
+render();
+
+// 注册Service Worker (PWA离线支持)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW注册失败:', err));
+}
+</script>
+</body>
+</html>
