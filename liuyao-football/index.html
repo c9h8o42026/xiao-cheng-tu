@@ -803,11 +803,15 @@ function judgeFootball(hexagram, divMonth, divDay, matchMonth, matchDay, canDraw
   }
   // 5. 日合不动
   else if (shiRiHe && !yingRiHe) {
-    if (canDraw) { draw = true; reasoning.push('世爻日合不动，和局'); }
+    // 世日合不动，世不能胜
+    if (yingScore > 0 && canDraw) { yingWin = true; reasoning.push('世爻日合不动且应有力，应方胜'); }
+    else if (canDraw) { draw = true; reasoning.push('世爻日合不动，双方均无力，和局'); }
     else { yingWin = true; reasoning.push('世爻日合不动，应方胜'); }
   }
   else if (yingRiHe && !shiRiHe) {
-    if (canDraw) { draw = true; reasoning.push('应爻日合不动，和局'); }
+    // 应日合不动，应不能胜
+    if (shiScore > 0 && canDraw) { shiWin = true; reasoning.push('应爻日合不动且世有力，世方胜'); }
+    else if (canDraw) { draw = true; reasoning.push('应爻日合不动，双方均无力，和局'); }
     else { shiWin = true; reasoning.push('应爻日合不动，世方胜'); }
   }
   // 6. 动静 (动爻力量远大于静爻)
