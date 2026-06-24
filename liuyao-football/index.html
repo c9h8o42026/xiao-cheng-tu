@@ -515,13 +515,13 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
     result.strength -= 3;
   }
   
-  // 月合
+  // 月合(合旺)
   if (LIUHE[monthZhi] === yao.branch) {
     result.states.push('月合');
-    result.strength += 1;
+    result.strength += 2;
   }
   
-  // 日令(拱)
+  // 日令(临日,日月同功)
   if (yao.branch === dayZhi) {
     result.states.push('日令');
     result.strength += 3;
@@ -542,10 +542,10 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
     result.states.push('日受克'); // 爻克日
   }
   
-  // 日合
+  // 日合(合而助身)
   if (LIUHE[dayZhi] === yao.branch) {
     result.states.push('日合');
-    result.strength += 1;
+    result.strength += 2;
   }
   
   // 日冲(暗动/日破)
@@ -579,11 +579,18 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
   const isKong = kong.includes(yao.branch);
   if (isKong) {
     result.isKong = true;
-    result.states.push('旬空');
-    result.strength -= 3;
+    // 真空(休囚+旬空)-4, 假空(旺相+旬空)-2
+    const isWangxiang = result.wangxiang === '旺' || result.wangxiang === '次' || result.wangxiang === '相';
+    if (isWangxiang) {
+      result.states.push('旬空(假空)');
+      result.strength -= 2;
+    } else {
+      result.states.push('旬空(真空)');
+      result.strength -= 4;
+    }
     // 空亡不受生(月令/月生/日生对空爻无效)
     // 但暗动可解空
-    if (result.states.includes('日冲(暗动)')) {
+    if (result.states.includes('暗动')) {
       result.states.push('冲空(解空)');
       result.strength += 2;
       result.isKong = false;
@@ -613,11 +620,11 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
     const bIdx = WUXING_NAMES.indexOf(bWX);
     if (WX_KE[bIdx] === yIdx) {
       result.states.push('回克');
-      result.strength -= 2;
+      result.strength -= 4;
     }
     if (WX_SHENG[bIdx] === yIdx) {
       result.states.push('回生');
-      result.strength += 1;
+      result.strength += 2;
     }
     // 进神/退神 (同五行前化为进,后化为退)
     if (yao.bianWX === yaoWX) {
