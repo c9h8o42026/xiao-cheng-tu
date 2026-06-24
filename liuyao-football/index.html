@@ -478,6 +478,7 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
   const mWX = ZHI_WX[monthZhi];
   const dWX = ZHI_WX[dayZhi];
   const wx = getWangXiang(monthZhi);
+  const yIdx = WUXING_NAMES.indexOf(yaoWX);
   
   // 月建衰旺
   if (yaoWX === wx.wang) {
@@ -515,10 +516,28 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
     result.strength -= 3;
   }
   
-  // 月合(合旺)
+  // 月合(合化五行对爻的影响:生合增力,克合/泄合减力)
   if (LIUHE[monthZhi] === yao.branch) {
-    result.states.push('月合');
-    result.strength += 2;
+    const HE_HUA = {'子':'土','丑':'土','寅':'木','亥':'木','卯':'火','戌':'火','辰':'金','酉':'金','巳':'水','申':'水','午':'土','未':'土'};
+    const heWX = HE_HUA[yao.branch];
+    const heIdx = WUXING_NAMES.indexOf(heWX);
+    if (heIdx === yIdx) {
+      // 合化同五行 → 助气
+      result.states.push('月合(合旺)');
+      result.strength += 2;
+    } else if (WX_SHENG[heIdx] === yIdx) {
+      // 合化生爻 → 增力
+      result.states.push('月合(生合)');
+      result.strength += 1;
+    } else if (WX_KE[heIdx] === yIdx) {
+      // 合化克爻 → 减力(合绊受制)
+      result.states.push('月合(克合)');
+      result.strength -= 1;
+    } else {
+      // 合化泄爻(爻生合化) → 减气
+      result.states.push('月合(泄合)');
+      result.strength -= 1;
+    }
   }
   
   // 日令(临日,日月同功)
@@ -529,7 +548,6 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
   
   // 日生/日克
   const dIdx = WUXING_NAMES.indexOf(dWX);
-  const yIdx = WUXING_NAMES.indexOf(yaoWX);
   if (WX_SHENG[dIdx] === yIdx) {
     result.states.push('日生');
     result.strength += 2;
@@ -542,10 +560,24 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
     result.states.push('日受克'); // 爻克日
   }
   
-  // 日合(合而助身)
+  // 日合(合化五行对爻的影响,同月合逻辑)
   if (LIUHE[dayZhi] === yao.branch) {
-    result.states.push('日合');
-    result.strength += 2;
+    const HE_HUA2 = {'子':'土','丑':'土','寅':'木','亥':'木','卯':'火','戌':'火','辰':'金','酉':'金','巳':'水','申':'水','午':'土','未':'土'};
+    const heWX2 = HE_HUA2[yao.branch];
+    const heIdx2 = WUXING_NAMES.indexOf(heWX2);
+    if (heIdx2 === yIdx) {
+      result.states.push('日合(合旺)');
+      result.strength += 2;
+    } else if (WX_SHENG[heIdx2] === yIdx) {
+      result.states.push('日合(生合)');
+      result.strength += 1;
+    } else if (WX_KE[heIdx2] === yIdx) {
+      result.states.push('日合(克合)');
+      result.strength -= 1;
+    } else {
+      result.states.push('日合(泄合)');
+      result.strength -= 1;
+    }
   }
   
   // 日冲(暗动/日破)
