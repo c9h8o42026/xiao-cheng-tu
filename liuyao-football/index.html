@@ -741,9 +741,16 @@ function judgeFootball(hexagram, divMonth, divDay, matchMonth, matchDay, canDraw
   
   // 1. 世应相合(六合或三合): 强者退让,弱者胜 (占例#6/#33/#34/#47 + 法国vs伊拉克三合局验证)
   // 相合=强者主动退让,弱者不战而胜,月破/入墓不改变此逻辑
+  // 修正: 力量悬殊(差>10)时合力不足以让强者退让,旺者直接胜 (哥伦比亚1:0刚果验证)
   if (isHe) {
     const heType = isShiYingHe ? '世应相合' : '三合局(' + sanheInfo.branches.join('') + '合' + sanheInfo.wx + ',' + sanheSource + ')';
-    if (shiStrong) {
+    const diff = Math.abs(shiScore - yingScore);
+    if (diff > 10) {
+      // 力量悬殊,合力不足以退让,旺者直接胜
+      if (shiStrong) { shiWin = true; reasoning.push(heType + '但力量悬殊(差'+diff+')，合力不足以退让，世方胜'); }
+      else { yingWin = true; reasoning.push(heType + '但力量悬殊(差'+diff+')，合力不足以退让，应方胜'); }
+    }
+    else if (shiStrong) {
       yingWin = true; reasoning.push(heType + '，强者退让，应方胜');
     }
     else if (yingStrong) {
