@@ -488,7 +488,7 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
     } else {
       result.wangxiang = '次';
       result.states.push('次');
-      result.strength += 3;
+      result.strength += 4;
     }
   } else if (yaoWX === wx.xiang) {
     result.wangxiang = '相';
@@ -548,13 +548,20 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
     result.strength += 1;
   }
   
-  // 日冲(暗动)
+  // 日冲(暗动/日破)
   if (LIUCHONG[dayZhi] === yao.branch) {
     if (yao.isDong) {
       result.states.push('日冲(动)');
     } else {
-      result.states.push('日冲(暗动)');
-      result.strength += 1;
+      // 旺相之爻冲为暗动(+1),休囚之爻冲为日破(-3)
+      const isWangxiang = result.wangxiang === '旺' || result.wangxiang === '次' || result.wangxiang === '相';
+      if (isWangxiang) {
+        result.states.push('暗动');
+        result.strength += 1;
+      } else {
+        result.states.push('日破');
+        result.strength -= 3;
+      }
     }
   }
   
@@ -612,17 +619,39 @@ function analyzeYao(yao, monthZhi, dayZhi, dayGan) {
       result.states.push('回生');
       result.strength += 1;
     }
-    // 进神/退神
-    const curIdx = DIZHI.indexOf(yao.branch);
-    const bianIdx = DIZHI.indexOf(yao.bianBranch);
-    if (yao.liuqin === yao.bianLQ) {
-      // 同六亲不同地支 → 进神或退神
-      if (yao.isYang) {
-        // 阳爻: 顺时针为进
-        if ((bianIdx - curIdx + 12) % 12 === 2 || (bianIdx - curIdx + 12) % 12 === 2) {
-          // 简化判断
+    // 进神/退神 (同五行前化为进,后化为退)
+    if (yao.bianWX === yaoWX) {
+      // 同五行地支顺序: 木寅→卯, 火巳→午, 金申→酉, 水亥→子, 土丑→辰→未→戌
+      const JIN_ORDER = ['寅','卯','巳','午','申','酉','亥','子','丑','辰','未','戌'];
+      const curPos = JIN_ORDER.indexOf(yao.branch);
+      const bianPos = JIN_ORDER.indexOf(yao.bianBranch);
+      if (curPos >= 0 && bianPos >= 0) {
+        // 判断是否同组(同五行为一组,每组2个;土4个一组)
+        let curGroup, bianGroup;
+        if (curPos < 8) curGroup = Math.floor(curPos / 2);
+        else curGroup = 4;
+        if (bianPos < 8) bianGroup = Math.floor(bianPos / 2);
+        else bianGroup = 4;
+        if (curGroup === bianGroup) {
+          if (bianPos > curPos) {
+            result.states.push('化进神');
+            result.strength += 2;
+          } else if (bianPos < curPos) {
+            result.states.push('化退神');
+            result.strength -= 2;
+          }
         }
       }
+    }
+    // 化绝 (动爻变出自身五行的绝地)
+    if (cs && yao.bianBranch === cs.绝) {
+      result.states.push('化绝');
+      result.strength -= 2;
+    }
+    // 化墓 (动爻变出自身五行的墓)
+    if (cs && yao.bianBranch === cs.墓) {
+      result.states.push('化墓');
+      result.strength -= 1;
     }
   }
   
